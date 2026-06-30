@@ -30,7 +30,7 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
 
   const data = (await res.json()) as { values?: string[][] };
   const rows = data.values ?? [];
-  console.log("[scorers] raw rows:", JSON.stringify(rows));
+  
 
   const parsed: Scorer[] = rows
     .map((r) => {
