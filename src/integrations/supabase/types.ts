@@ -14,7 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      fixtures: {
+        Row: {
+          created_at: string
+          external_key: string | null
+          home_away: string | null
+          id: number
+          kickoff_time: string | null
+          match_date: string | null
+          opponent: string
+          our_score: number | null
+          raw_text: string | null
+          status: string
+          their_score: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          external_key?: string | null
+          home_away?: string | null
+          id?: number
+          kickoff_time?: string | null
+          match_date?: string | null
+          opponent: string
+          our_score?: number | null
+          raw_text?: string | null
+          status?: string
+          their_score?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          external_key?: string | null
+          home_away?: string | null
+          id?: number
+          kickoff_time?: string | null
+          match_date?: string | null
+          opponent?: string
+          our_score?: number | null
+          raw_text?: string | null
+          status?: string
+          their_score?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
