@@ -52,7 +52,7 @@ function stripTags(s: string): string {
 function parseFixtures(html: string): ParsedRow[] {
   const rows: ParsedRow[] = [];
   // Each collapsible panel: id="collapse_YYYY-MM-DD_(results|fixtures)_latest"
-  const panelRe = /id=['"]collapse_(\d{4}-\d{2}-\d{2})_(results|fixtures)_latest['"]([\s\S]*?)<\/table>/g;
+  const panelRe = /id=['"]collapse_(\d{4}-\d{2}-\d{2})_(results|fixtures)(?:_latest)?['"]([\s\S]*?)<\/table>/g;
   let pm: RegExpExecArray | null;
   while ((pm = panelRe.exec(html)) !== null) {
     const date = pm[1];
