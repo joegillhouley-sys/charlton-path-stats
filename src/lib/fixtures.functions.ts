@@ -114,11 +114,18 @@ export async function refreshFixturesInternal() {
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (upserts.length === 0) return { count: 0 };
+  // Dedupe by external_key (the league page lists each date in both "latest" and "all" panels)
+  const seen = new Set<string>();
+  const deduped = upserts.filter((u) => {
+    if (seen.has(u.external_key)) return false;
+    seen.add(u.external_key);
+    return true;
+  });
   const { error } = await supabaseAdmin
     .from("fixtures")
-    .upsert(upserts, { onConflict: "external_key" });
+    .upsert(deduped, { onConflict: "external_key" });
   if (error) throw new Error(error.message);
-  return { count: upserts.length };
+  return { count: deduped.length };
 }
 
 export const refreshFixtures = createServerFn({ method: "POST" }).handler(async () => {
