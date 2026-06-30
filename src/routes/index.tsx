@@ -1,29 +1,131 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { Suspense } from "react";
+import { Crest } from "@/components/Crest";
+import { TopScorerCallout } from "@/components/TopScorerCallout";
+import { ScorersTable } from "@/components/ScorersTable";
+import { FixturesList } from "@/components/FixturesList";
+import { getFixtures } from "@/lib/fixtures.functions";
+import { getTopScorers } from "@/lib/scorers.functions";
+
+const fixturesQuery = queryOptions({
+  queryKey: ["fixtures"],
+  queryFn: () => getFixtures(),
+  staleTime: 5 * 60_000,
+});
+
+const scorersQuery = queryOptions({
+  queryKey: ["scorers"],
+  queryFn: () => getTopScorers(),
+  staleTime: 5 * 60_000,
+});
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "Charlton Pathetic 6-a-side FC" },
+      {
+        name: "description",
+        content:
+          "Fixtures, results and Golden Boot leaderboard for Charlton Pathetic — Sevenoaks Mon Premier League.",
+      },
+      { property: "og:title", content: "Charlton Pathetic 6-a-side FC" },
+      {
+        property: "og:description",
+        content: "Fixtures, results and top scorers for Charlton Pathetic.",
+      },
     ],
   }),
-  component: Index,
+  loader: ({ context }) => {
+    context.queryClient.ensureQueryData(fixturesQuery);
+    context.queryClient.ensureQueryData(scorersQuery);
+  },
+  errorComponent: ({ error }) => (
+    <div className="p-6 text-center text-destructive">{error.message}</div>
+  ),
+  notFoundComponent: () => <div className="p-6 text-center">Not found.</div>,
+  component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function HomePage() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="mx-auto max-w-2xl px-4 pb-16 pt-6 sm:pt-10">
+        <Suspense fallback={<Skeleton h={140} />}>
+          <ScorerSection />
+        </Suspense>
+
+        <section className="mt-8">
+          <SectionTitle eyebrow="Leaderboard" title="Top Scorers" />
+          <Suspense fallback={<Skeleton h={200} />}>
+            <ScorersSection />
+          </Suspense>
+        </section>
+
+        <section className="mt-10">
+          <SectionTitle eyebrow="Sevenoaks Mon Premier" title="Fixtures & Results" />
+          <Suspense fallback={<Skeleton h={240} />}>
+            <FixturesSection />
+          </Suspense>
+        </section>
+      </main>
+      <footer className="border-t border-border bg-card/50 py-6 text-center text-xs text-muted-foreground">
+        <p>Charlton Pathetic FC · Data from footballmundial.com</p>
+      </footer>
     </div>
   );
+}
+
+function Header() {
+  return (
+    <header className="bg-primary text-primary-foreground">
+      <div className="mx-auto flex max-w-2xl items-center gap-4 px-4 py-5">
+        <Crest size={64} className="shrink-0 drop-shadow" />
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-80">
+            Est. 2024
+          </p>
+          <h1 className="font-display text-2xl uppercase leading-none sm:text-3xl">
+            Charlton Pathetic
+          </h1>
+          <p className="mt-1 text-xs uppercase tracking-wider opacity-80">
+            6-a-side · Sevenoaks Mondays
+          </p>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <div className="mb-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">
+        {eyebrow}
+      </p>
+      <h2 className="font-display text-2xl uppercase leading-tight text-foreground">
+        {title}
+      </h2>
+    </div>
+  );
+}
+
+function Skeleton({ h }: { h: number }) {
+  return <div className="animate-pulse rounded-xl bg-muted" style={{ height: h }} />;
+}
+
+function ScorerSection() {
+  const { data } = useSuspenseQuery(scorersQuery);
+  return <TopScorerCallout scorer={data[0] ?? null} />;
+}
+
+function ScorersSection() {
+  const { data } = useSuspenseQuery(scorersQuery);
+  return <ScorersTable scorers={data} />;
+}
+
+function FixturesSection() {
+  const { data } = useSuspenseQuery(fixturesQuery);
+  return <FixturesList fixtures={data} />;
 }
