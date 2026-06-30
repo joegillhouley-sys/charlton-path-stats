@@ -11,8 +11,8 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
     return [];
   }
 
-  // Read first sheet, columns A:B starting row 2 (skipping header)
-  const range = "A2:B1000";
+  // Read entire A:B of the first sheet
+  const range = "A1:B1000";
   const url = `https://connector-gateway.lovable.dev/google_sheets/v4/spreadsheets/${spreadsheetId}/values/${range}`;
 
   const res = await fetch(url, {
@@ -30,13 +30,18 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
 
   const data = (await res.json()) as { values?: string[][] };
   const rows = data.values ?? [];
-  const scorers: Scorer[] = rows
-    .filter((r) => r[0]?.trim())
-    .map((r) => ({
-      player: String(r[0]).trim(),
-      goals: Number.parseInt(String(r[1] ?? "0").replace(/[^\d-]/g, ""), 10) || 0,
-    }))
+  
+
+  const parsed: Scorer[] = rows
+    .map((r) => {
+      const player = String(r?.[0] ?? "").trim();
+      const goalsRaw = String(r?.[1] ?? "").trim();
+      const goals = Number.parseInt(goalsRaw.replace(/[^\d-]/g, ""), 10);
+      return { player, goals: Number.isFinite(goals) ? goals : NaN };
+    })
+    // drop empty rows and header rows (where goals isn't a real number)
+    .filter((s) => s.player.length > 0 && Number.isFinite(s.goals))
     .sort((a, b) => b.goals - a.goals);
 
-  return scorers;
+  return parsed;
 });
