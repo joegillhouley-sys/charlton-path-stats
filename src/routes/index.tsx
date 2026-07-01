@@ -64,7 +64,7 @@ function HomePage() {
         </section>
 
         <section className="mt-10">
-          <SectionTitle eyebrow="Sevenoaks Mon Premier" title="Fixtures & Results" />
+          <SectionTitle eyebrow="SEVENOAKS MON PREMIER LEAGUE" title="Fixtures & Results" />
           <Suspense fallback={<Skeleton h={240} />}>
             <FixturesSection />
           </Suspense>
