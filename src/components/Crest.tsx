@@ -1,9 +1,9 @@
-import crestSrc from "@/assets/crest.png";
+import crestAsset from "@/assets/crest.png.asset.json";
 
 export function Crest({ className = "", size = 96 }: { className?: string; size?: number }) {
   return (
     <img
-      src={crestSrc}
+      src={crestAsset.url}
       alt="Charlton Pathetic crest"
       width={size}
       height={size}
