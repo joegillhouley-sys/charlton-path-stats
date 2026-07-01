@@ -30,10 +30,7 @@ function Row({ f }: { f: Fixture }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="truncate font-medium text-foreground">
-          {f.home_away === "H" ? "vs" : "@"} {f.opponent}
-        </div>
-        <div className="text-xs uppercase tracking-wider text-muted-foreground">
-          {f.home_away === "H" ? "Home" : "Away"}
+          {f.opponent}
         </div>
       </div>
       {badge ? (
