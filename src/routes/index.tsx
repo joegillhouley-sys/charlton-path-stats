@@ -84,7 +84,7 @@ function Header() {
         <Crest size={64} className="shrink-0 drop-shadow" />
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-80">
-            Est. 2024
+            EST. 2025
           </p>
           <h1 className="font-display text-2xl uppercase leading-none sm:text-3xl">
             Charlton Pathetic
