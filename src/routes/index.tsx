@@ -80,8 +80,8 @@ function HomePage() {
 function Header() {
   return (
     <header className="bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-2xl items-center gap-4 px-4 py-5">
-        <Crest size={64} className="shrink-0 drop-shadow" />
+      <div className="mx-auto flex max-w-2xl items-center gap-5 px-4 py-6 sm:py-8">
+        <Crest size={112} className="shrink-0 drop-shadow-lg ring-4 ring-white/20 rounded-full" />
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-80">
             EST. 2025
