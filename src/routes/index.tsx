@@ -5,8 +5,10 @@ import { Crest } from "@/components/Crest";
 import { TopScorerCallout } from "@/components/TopScorerCallout";
 import { ScorersTable } from "@/components/ScorersTable";
 import { FixturesList } from "@/components/FixturesList";
+import { LeagueTable } from "@/components/LeagueTable";
 import { getFixtures } from "@/lib/fixtures.functions";
 import { getTopScorers } from "@/lib/scorers.functions";
+import { getLeagueTable } from "@/lib/league-table.functions";
 
 const fixturesQuery = queryOptions({
   queryKey: ["fixtures"],
@@ -17,6 +19,12 @@ const fixturesQuery = queryOptions({
 const scorersQuery = queryOptions({
   queryKey: ["scorers"],
   queryFn: () => getTopScorers(),
+  staleTime: 5 * 60_000,
+});
+
+const leagueTableQuery = queryOptions({
+  queryKey: ["league-table"],
+  queryFn: () => getLeagueTable(),
   staleTime: 5 * 60_000,
 });
 
@@ -39,6 +47,7 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(fixturesQuery);
     context.queryClient.ensureQueryData(scorersQuery);
+    context.queryClient.ensureQueryData(leagueTableQuery);
   },
   errorComponent: ({ error }) => (
     <div className="p-6 text-center text-destructive">{error.message}</div>
@@ -60,6 +69,13 @@ function HomePage() {
           <SectionTitle eyebrow="Leaderboard" title="Top Scorers" />
           <Suspense fallback={<Skeleton h={200} />}>
             <ScorersSection />
+          </Suspense>
+        </section>
+
+        <section className="mt-10">
+          <SectionTitle eyebrow="SEVENOAKS MON PREMIER LEAGUE" title="League Table" />
+          <Suspense fallback={<Skeleton h={280} />}>
+            <LeagueTableSection />
           </Suspense>
         </section>
 
@@ -128,4 +144,9 @@ function ScorersSection() {
 function FixturesSection() {
   const { data } = useSuspenseQuery(fixturesQuery);
   return <FixturesList fixtures={data} />;
+}
+
+function LeagueTableSection() {
+  const { data } = useSuspenseQuery(leagueTableQuery);
+  return <LeagueTable rows={data} />;
 }
