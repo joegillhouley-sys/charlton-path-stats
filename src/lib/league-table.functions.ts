@@ -17,6 +17,16 @@ function stripTags(s: string): string {
   return s.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 }
 
+function cleanTeamName(s: string): string {
+  // Remove common form/movement arrows (e.g. " --> ", " → ", " ↑ ", " ↓ ")
+  return s
+    .replace(/\s*--?>\s*$/g, "")
+    .replace(/\s*[\u2190-\u2193\u2197-\u2199\u27A1\u2B06\u2B07]\s*$/g, "")
+    .replace(/\s*[\u2190-\u2193\u2197-\u2199\u27A1\u2B06\u2B07]\s*/g, " ")
+    .trim();
+}
+
+
 function parseLeagueTable(html: string): LeagueRow[] {
   // Find the League Table heading and the table that follows it
   const idx = html.search(/League Table/i);
@@ -32,7 +42,7 @@ function parseLeagueTable(html: string): LeagueRow[] {
     const tds = [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((x) => stripTags(x[1]));
     if (tds.length < 8) continue;
     const position = parseInt(tds[0], 10);
-    const team = tds[1];
+    const team = cleanTeamName(tds[1]);
     const played = parseInt(tds[2], 10);
     const won = parseInt(tds[3], 10);
     const drawn = parseInt(tds[4], 10);
