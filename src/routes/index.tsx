@@ -5,8 +5,10 @@ import { Crest } from "@/components/Crest";
 import { TopScorerCallout } from "@/components/TopScorerCallout";
 import { ScorersTable } from "@/components/ScorersTable";
 import { FixturesList } from "@/components/FixturesList";
+import { LeagueTable } from "@/components/LeagueTable";
 import { getFixtures } from "@/lib/fixtures.functions";
 import { getTopScorers } from "@/lib/scorers.functions";
+import { getLeagueTable } from "@/lib/league-table.functions";
 
 const fixturesQuery = queryOptions({
   queryKey: ["fixtures"],
