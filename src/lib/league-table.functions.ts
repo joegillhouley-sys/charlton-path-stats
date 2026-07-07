@@ -17,6 +17,16 @@ function stripTags(s: string): string {
   return s.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 }
 
+function cleanTeamName(s: string): string {
+  // Remove common form/movement arrows (e.g. " --> ", " → ", " ↑ ", " ↓ ")
+  return s
+    .replace(/\s*--?>\s*$/g, "")
+    .replace(/\s*[\u2190-\u2193\u2197-\u2199\u27A1\u2B06\u2B07]\s*$/g, "")
+    .replace(/\s*[\u2190-\u2193\u2197-\u2199\u27A1\u2B06\u2B07]\s*/g, " ")
+    .trim();
+}
+
+
 function parseLeagueTable(html: string): LeagueRow[] {
   // Find the League Table heading and the table that follows it
   const idx = html.search(/League Table/i);
