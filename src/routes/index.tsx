@@ -47,6 +47,7 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => {
     context.queryClient.ensureQueryData(fixturesQuery);
     context.queryClient.ensureQueryData(scorersQuery);
+    context.queryClient.ensureQueryData(leagueTableQuery);
   },
   errorComponent: ({ error }) => (
     <div className="p-6 text-center text-destructive">{error.message}</div>
