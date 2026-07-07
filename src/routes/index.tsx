@@ -22,6 +22,12 @@ const scorersQuery = queryOptions({
   staleTime: 5 * 60_000,
 });
 
+const leagueTableQuery = queryOptions({
+  queryKey: ["league-table"],
+  queryFn: () => getLeagueTable(),
+  staleTime: 5 * 60_000,
+});
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
