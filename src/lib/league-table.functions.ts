@@ -42,7 +42,7 @@ function parseLeagueTable(html: string): LeagueRow[] {
     const tds = [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((x) => stripTags(x[1]));
     if (tds.length < 8) continue;
     const position = parseInt(tds[0], 10);
-    const team = tds[1];
+    const team = cleanTeamName(tds[1]);
     const played = parseInt(tds[2], 10);
     const won = parseInt(tds[3], 10);
     const drawn = parseInt(tds[4], 10);
