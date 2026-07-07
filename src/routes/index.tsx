@@ -145,3 +145,8 @@ function FixturesSection() {
   const { data } = useSuspenseQuery(fixturesQuery);
   return <FixturesList fixtures={data} />;
 }
+
+function LeagueTableSection() {
+  const { data } = useSuspenseQuery(leagueTableQuery);
+  return <LeagueTable rows={data} />;
+}
