@@ -125,6 +125,20 @@ export async function refreshFixturesInternal() {
     .from("fixtures")
     .upsert(deduped, { onConflict: "external_key" });
   if (error) throw new Error(error.message);
+
+  // Prune stale upcoming fixtures (e.g. kickoff time changed on the league site,
+  // which produces a new external_key and would otherwise leave the old row behind).
+  const currentKeys = deduped
+    .filter((u) => u.status === "upcoming")
+    .map((u) => u.external_key);
+  if (currentKeys.length > 0) {
+    await supabaseAdmin
+      .from("fixtures")
+      .delete()
+      .eq("status", "upcoming")
+      .not("external_key", "in", `(${currentKeys.map((k) => `"${k}"`).join(",")})`);
+  }
+
   return { count: deduped.length };
 }
 
