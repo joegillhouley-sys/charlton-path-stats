@@ -11,7 +11,7 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
           Golden Boot
         </p>
         {scorer ? (
-          <div className="mt-3 flex items-end justify-between gap-3">
+          <div className="mt-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">
                 {scorer.player}
@@ -24,7 +24,7 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
               muted
               loop
               playsInline
-              className="h-28 w-auto rounded-xl border-2 border-white/30 object-cover shadow-lg sm:h-36"
+              className="h-40 w-auto rounded-xl border-2 border-white/30 object-cover shadow-lg sm:h-48"
               aria-label={`${scorer.player} top scorer video`}
             />
             <div className="shrink-0 text-right">
