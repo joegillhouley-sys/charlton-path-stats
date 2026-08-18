@@ -11,12 +11,17 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
           Golden Boot
         </p>
         {scorer ? (
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <div className="min-w-0">
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-end justify-between gap-3 sm:block sm:items-stretch sm:justify-start">
               <h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">
                 {scorer.player}
               </h2>
-              <p className="mt-2 text-sm opacity-80">Leading goalscorer</p>
+              <div className="shrink-0 text-right sm:hidden">
+                <div className="font-display text-5xl leading-none">
+                  {scorer.goals}
+                </div>
+                <p className="text-xs uppercase tracking-widest opacity-80">goals</p>
+              </div>
             </div>
             <video
               src={paddyVideo.url}
@@ -24,11 +29,11 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
               muted
               loop
               playsInline
-              className="h-40 w-auto rounded-xl border-2 border-white/30 object-cover shadow-lg sm:h-48"
+              className="mx-auto h-44 w-auto max-w-full rounded-xl border-2 border-white/30 object-cover shadow-lg sm:mx-0 sm:h-40 sm:max-w-[45%] lg:h-48"
               aria-label={`${scorer.player} top scorer video`}
             />
-            <div className="shrink-0 text-right">
-              <div className="font-display text-6xl leading-none sm:text-7xl">
+            <div className="hidden shrink-0 text-right sm:block">
+              <div className="font-display text-6xl leading-none lg:text-7xl">
                 {scorer.goals}
               </div>
               <p className="text-xs uppercase tracking-widest opacity-80">goals</p>
