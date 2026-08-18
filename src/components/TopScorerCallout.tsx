@@ -24,7 +24,7 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
               muted
               loop
               playsInline
-              className="h-20 w-auto rounded-lg border-2 border-white/30 object-cover shadow-md sm:h-24"
+              className="h-28 w-auto rounded-xl border-2 border-white/30 object-cover shadow-lg sm:h-36"
               aria-label={`${scorer.player} top scorer video`}
             />
             <div className="shrink-0 text-right">
