@@ -1,4 +1,5 @@
 import type { Scorer } from "@/lib/scorers.functions";
+import paddyVideo from "@/assets/paddy-top-scorer.mp4.asset.json";
 
 export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
   return (
@@ -10,14 +11,23 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
           Golden Boot
         </p>
         {scorer ? (
-          <div className="mt-3 flex items-end justify-between gap-4">
-            <div>
+          <div className="mt-3 flex items-end justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">
                 {scorer.player}
               </h2>
               <p className="mt-2 text-sm opacity-80">Leading goalscorer</p>
             </div>
-            <div className="text-right">
+            <video
+              src={paddyVideo.url}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="h-20 w-auto rounded-lg border-2 border-white/30 object-cover shadow-md sm:h-24"
+              aria-label={`${scorer.player} top scorer video`}
+            />
+            <div className="shrink-0 text-right">
               <div className="font-display text-6xl leading-none sm:text-7xl">
                 {scorer.goals}
               </div>
