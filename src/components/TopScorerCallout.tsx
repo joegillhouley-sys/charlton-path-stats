@@ -23,14 +23,10 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
                 <p className="text-xs uppercase tracking-widest opacity-80">goals</p>
               </div>
             </div>
-            <video
-              src={paddyVideo.url}
-              autoPlay
-              muted
-              loop
-              playsInline
+            <img
+              src={paddyGif.url}
+              alt={`${scorer.player} top scorer celebration`}
               className="mx-auto h-44 w-auto max-w-full rounded-xl border-2 border-white/30 object-cover shadow-lg sm:mx-0 sm:h-40 sm:max-w-[45%] lg:h-48"
-              aria-label={`${scorer.player} top scorer video`}
             />
             <div className="hidden shrink-0 text-right sm:block">
               <div className="font-display text-6xl leading-none lg:text-7xl">
