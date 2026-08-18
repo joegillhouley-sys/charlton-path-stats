@@ -1,5 +1,5 @@
 import type { Scorer } from "@/lib/scorers.functions";
-import paddyVideo from "@/assets/paddy-top-scorer.mp4.asset.json";
+import paddyGif from "@/assets/paddy-top-scorer.gif.asset.json";
 
 export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
   return (
