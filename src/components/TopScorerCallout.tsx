@@ -8,7 +8,7 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
       <div className="absolute -bottom-12 -left-6 h-32 w-32 rounded-full bg-white/5" aria-hidden />
       <div className="relative">
         <p className="text-xs font-bold uppercase tracking-[0.25em] opacity-80">
-          Golden Boot
+          Golden Boot Winner · 2025 Season
         </p>
         {scorer ? (
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -20,7 +20,7 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
                 <div className="font-display text-5xl leading-none">
                   {scorer.goals}
                 </div>
-                <p className="text-xs uppercase tracking-widest opacity-80">goals</p>
+                <p className="text-xs uppercase tracking-widest opacity-80">final goals</p>
               </div>
             </div>
             <img
@@ -32,7 +32,7 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
               <div className="font-display text-6xl leading-none lg:text-7xl">
                 {scorer.goals}
               </div>
-              <p className="text-xs uppercase tracking-widest opacity-80">goals</p>
+              <p className="text-xs uppercase tracking-widest opacity-80">final goals</p>
             </div>
           </div>
         ) : (
