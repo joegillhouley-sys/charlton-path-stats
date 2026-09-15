@@ -23,7 +23,7 @@ const scorersQuery = queryOptions({
 });
 
 const leagueTableQuery = queryOptions({
-  queryKey: ["league-table"],
+  queryKey: ["league-table", "march-2026-final"],
   queryFn: () => getLeagueTable(),
   staleTime: 5 * 60_000,
 });
