@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
-const LEAGUE_URL = "https://footballmundial.com/info/leagues/11903";
+// Archived page for the completed season (March 26), so the final standings
+// stay frozen instead of following the new current season.
+const LEAGUE_URL = "https://footballmundial.com/info/leagues/11903/seasons/40191";
 
 export type LeagueRow = {
   position: number;
