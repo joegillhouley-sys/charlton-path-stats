@@ -31,17 +31,19 @@ const leagueTableQuery = queryOptions({
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Charlton Pathetic 6-a-side FC" },
+      { title: "Charlton Pathetic 6-a-side FC — Final Standings" },
       {
         name: "description",
         content:
-          "Fixtures, results and Golden Boot leaderboard for Charlton Pathetic — Sevenoaks Mon Premier League.",
+          "Final standings, season results and the Golden Boot winner for Charlton Pathetic — Sevenoaks Mon Premier League.",
       },
-      { property: "og:title", content: "Charlton Pathetic 6-a-side FC" },
+      { property: "og:title", content: "Charlton Pathetic — Season Round-Up" },
       {
         property: "og:description",
-        content: "Fixtures, results and top scorers for Charlton Pathetic.",
+        content: "Final league standings and Golden Boot winner for Charlton Pathetic.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => {
@@ -66,21 +68,21 @@ function HomePage() {
         </Suspense>
 
         <section className="mt-8">
-          <SectionTitle eyebrow="Leaderboard" title="Top Scorers" />
+          <SectionTitle eyebrow="Season Complete" title="Final Top Scorers" />
           <Suspense fallback={<Skeleton h={200} />}>
             <ScorersSection />
           </Suspense>
         </section>
 
         <section className="mt-10">
-          <SectionTitle eyebrow="SEVENOAKS MON PREMIER LEAGUE" title="League Table" />
+          <SectionTitle eyebrow="SEVENOAKS MON PREMIER LEAGUE" title="Final Standings" />
           <Suspense fallback={<Skeleton h={280} />}>
             <LeagueTableSection />
           </Suspense>
         </section>
 
         <section className="mt-10">
-          <SectionTitle eyebrow="SEVENOAKS MON PREMIER LEAGUE" title="Fixtures & Results" />
+          <SectionTitle eyebrow="SEVENOAKS MON PREMIER LEAGUE" title="Season Results" />
           <Suspense fallback={<Skeleton h={240} />}>
             <FixturesSection />
           </Suspense>

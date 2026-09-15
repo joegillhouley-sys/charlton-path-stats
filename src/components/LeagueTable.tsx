@@ -18,7 +18,7 @@ export function LeagueTable({ rows }: { rows: LeagueRow[] }) {
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex items-center justify-between border-b border-border bg-muted/40 px-3 py-2">
         <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-          {full ? "Full Table" : "Short Table"}
+          {full ? "Final Standings — Full" : "Final Standings"}
         </span>
         <button
           type="button"
