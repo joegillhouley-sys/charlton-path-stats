@@ -1,6 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 
-export type Scorer = { player: string; goals: number };
+export type Scorer = {
+  player: string;
+  /** Goals in the current (26/27 winter) season */
+  seasonGoals: number;
+  /** All-time goals across all seasons */
+  totalGoals: number;
+};
 
 export const getTopScorers = createServerFn({ method: "GET" }).handler(async (): Promise<Scorer[]> => {
   const spreadsheetId = process.env.SHEETS_SPREADSHEET_ID;
@@ -11,8 +17,11 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
     return [];
   }
 
-  // Read entire A:B of the first sheet
-  const range = "A1:B1000";
+  // Sheet layout:
+  //   A: player name (26 summer season)  B: summer goals
+  //   C: player name (26/27 winter season) D: winter goals
+  // Row 1 is a header ("26 summer season" / "26/27 winter season").
+  const range = "A1:D1000";
   const url = `https://connector-gateway.lovable.dev/google_sheets/v4/spreadsheets/${spreadsheetId}/values/${range}`;
 
   const res = await fetch(url, {
@@ -30,18 +39,48 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
 
   const data = (await res.json()) as { values?: string[][] };
   const rows = data.values ?? [];
-  
 
-  const parsed: Scorer[] = rows
-    .map((r) => {
-      const player = String(r?.[0] ?? "").trim();
-      const goalsRaw = String(r?.[1] ?? "").trim();
-      const goals = Number.parseInt(goalsRaw.replace(/[^\d-]/g, ""), 10);
-      return { player, goals: Number.isFinite(goals) ? goals : NaN };
+  const parseGoals = (raw: unknown): number | null => {
+    const n = Number.parseInt(String(raw ?? "").trim().replace(/[^\d-]/g, ""), 10);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  // Summer totals keyed by lowercase player name
+  const summer = new Map<string, { player: string; goals: number }>();
+  // Winter goals keyed by lowercase player name (may use col C name or col A name)
+  const winter = new Map<string, { player: string; goals: number }>();
+
+  for (const r of rows) {
+    const aName = String(r?.[0] ?? "").trim();
+    const bGoals = parseGoals(r?.[1]);
+    const cName = String(r?.[2] ?? "").trim();
+    const dGoals = parseGoals(r?.[3]);
+
+    if (aName && bGoals !== null) {
+      summer.set(aName.toLowerCase(), { player: aName, goals: bGoals });
+    }
+    // Winter goals may sit next to the player's name in col A (col C empty)
+    // or against a name repeated in col C.
+    if (dGoals !== null) {
+      const key = (cName || aName).toLowerCase();
+      const display = cName || aName;
+      if (display) {
+        winter.set(key, { player: display, goals: dGoals });
+      }
+    }
+  }
+
+  const allKeys = new Set([...summer.keys(), ...winter.keys()]);
+  const parsed: Scorer[] = [...allKeys]
+    .map((key) => {
+      const player = winter.get(key)?.player ?? summer.get(key)?.player ?? key;
+      const s = summer.get(key)?.goals ?? 0;
+      const w = winter.get(key)?.goals ?? 0;
+      return { player, seasonGoals: w, totalGoals: s + w };
     })
-    // drop empty rows and header rows (where goals isn't a real number)
-    .filter((s) => s.player.length > 0 && Number.isFinite(s.goals))
-    .sort((a, b) => b.goals - a.goals);
+    .filter((s) => s.player.length > 0)
+    // Rank by current-season goals, all-time as tiebreak
+    .sort((a, b) => b.seasonGoals - a.seasonGoals || b.totalGoals - a.totalGoals);
 
   return parsed;
 });
