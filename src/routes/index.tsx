@@ -8,7 +8,7 @@ import { FixturesList } from "@/components/FixturesList";
 import { LeagueTable } from "@/components/LeagueTable";
 import { getFixtures } from "@/lib/fixtures.functions";
 import { getTopScorers } from "@/lib/scorers.functions";
-import { getLeagueTable } from "@/lib/league-table.functions";
+import { getLeagueTable, getCurrentLeagueTable } from "@/lib/league-table.functions";
 
 const fixturesQuery = queryOptions({
   queryKey: ["fixtures"],
@@ -25,6 +25,12 @@ const scorersQuery = queryOptions({
 const leagueTableQuery = queryOptions({
   queryKey: ["league-table", "march-2026-final"],
   queryFn: () => getLeagueTable(),
+  staleTime: 5 * 60_000,
+});
+
+const currentLeagueTableQuery = queryOptions({
+  queryKey: ["league-table", "current"],
+  queryFn: () => getCurrentLeagueTable(),
   staleTime: 5 * 60_000,
 });
 
@@ -50,6 +56,7 @@ export const Route = createFileRoute("/")({
     context.queryClient.ensureQueryData(fixturesQuery);
     context.queryClient.ensureQueryData(scorersQuery);
     context.queryClient.ensureQueryData(leagueTableQuery);
+    context.queryClient.ensureQueryData(currentLeagueTableQuery);
   },
   errorComponent: ({ error }) => (
     <div className="p-6 text-center text-destructive">{error.message}</div>
@@ -75,7 +82,7 @@ function HomePage() {
         </section>
 
         <section className="mt-10">
-          <SectionTitle eyebrow="SEVENOAKS MON PREMIER LEAGUE" title="Final Standings" />
+          <SectionTitle eyebrow="SEVENOAKS MON PREMIER LEAGUE" title="League Standings" />
           <Suspense fallback={<Skeleton h={280} />}>
             <LeagueTableSection />
           </Suspense>
@@ -149,6 +156,14 @@ function FixturesSection() {
 }
 
 function LeagueTableSection() {
-  const { data } = useSuspenseQuery(leagueTableQuery);
-  return <LeagueTable rows={data} />;
+  const { data: summer } = useSuspenseQuery(leagueTableQuery);
+  const { data: winter } = useSuspenseQuery(currentLeagueTableQuery);
+  return (
+    <LeagueTable
+      seasons={[
+        { id: "winter-26-27", label: "26/27 Winter League", rows: winter },
+        { id: "summer-26", label: "26 Summer League", rows: summer },
+      ]}
+    />
+  );
 }
