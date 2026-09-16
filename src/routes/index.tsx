@@ -75,7 +75,7 @@ function HomePage() {
         </Suspense>
 
         <section className="mt-8">
-          <SectionTitle eyebrow="Season Complete" title="Final Top Scorers" />
+          <SectionTitle eyebrow="26/27 Winter Season" title="Top Scorers" />
           <Suspense fallback={<Skeleton h={200} />}>
             <ScorersSection />
           </Suspense>
