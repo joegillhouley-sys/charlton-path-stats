@@ -18,10 +18,9 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
   }
 
   // Sheet layout:
-  //   A: player name (26 summer season)  B: summer goals
-  //   C: player name (26/27 winter season) D: winter goals
+  //   A: player name   B: 26 summer season goals   C: 26/27 winter season goals
   // Row 1 is a header ("26 summer season" / "26/27 winter season").
-  const range = "A1:D1000";
+  const range = "A1:C1000";
   const url = `https://connector-gateway.lovable.dev/google_sheets/v4/spreadsheets/${spreadsheetId}/values/${range}`;
 
   const res = await fetch(url, {
