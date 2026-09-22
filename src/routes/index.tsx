@@ -37,16 +37,16 @@ const currentLeagueTableQuery = queryOptions({
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Charlton Pathetic 6-a-side FC — Final Standings" },
+      { title: "Charlton Pathetic 6-a-side FC — Fixtures, Results & Top Scorers" },
       {
         name: "description",
         content:
-          "Final standings, season results and the Golden Boot winner for Charlton Pathetic — Sevenoaks Mon Premier League.",
+          "Fixtures, results, league standings and top scorers for Charlton Pathetic — Sevenoaks Mon Premier League.",
       },
-      { property: "og:title", content: "Charlton Pathetic — Season Round-Up" },
+      { property: "og:title", content: "Charlton Pathetic FC" },
       {
         property: "og:description",
-        content: "Final league standings and Golden Boot winner for Charlton Pathetic.",
+        content: "Fixtures, results and top scorers for Charlton Pathetic.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
