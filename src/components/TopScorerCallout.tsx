@@ -1,5 +1,4 @@
 import type { Scorer } from "@/lib/scorers.functions";
-import paddyGif from "@/assets/paddy-top-scorer.gif.asset.json";
 
 export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
   return (
@@ -23,11 +22,6 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
                 <p className="text-xs uppercase tracking-widest opacity-80">goals this season</p>
               </div>
             </div>
-            <img
-              src={paddyGif.url}
-              alt={`${scorer.player} top scorer celebration`}
-              className="mx-auto h-44 w-auto max-w-full rounded-xl border-2 border-white/30 object-cover shadow-lg sm:mx-0 sm:h-40 sm:max-w-[45%] lg:h-48"
-            />
             <div className="hidden shrink-0 text-right sm:block">
               <div className="font-display text-6xl leading-none lg:text-7xl">
                 {scorer.seasonGoals}
