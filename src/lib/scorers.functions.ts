@@ -46,26 +46,19 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
 
   // Summer totals keyed by lowercase player name
   const summer = new Map<string, { player: string; goals: number }>();
-  // Winter goals keyed by lowercase player name (may use col C name or col A name)
+  // Winter goals keyed by lowercase player name (col C, against the col A name)
   const winter = new Map<string, { player: string; goals: number }>();
 
   for (const r of rows) {
     const aName = String(r?.[0] ?? "").trim();
     const bGoals = parseGoals(r?.[1]);
-    const cName = String(r?.[2] ?? "").trim();
-    const dGoals = parseGoals(r?.[3]);
+    const cGoals = parseGoals(r?.[2]);
 
     if (aName && bGoals !== null) {
       summer.set(aName.toLowerCase(), { player: aName, goals: bGoals });
     }
-    // Winter goals may sit next to the player's name in col A (col C empty)
-    // or against a name repeated in col C.
-    if (dGoals !== null) {
-      const key = (cName || aName).toLowerCase();
-      const display = cName || aName;
-      if (display) {
-        winter.set(key, { player: display, goals: dGoals });
-      }
+    if (aName && cGoals !== null) {
+      winter.set(aName.toLowerCase(), { player: aName, goals: cGoals });
     }
   }
 
