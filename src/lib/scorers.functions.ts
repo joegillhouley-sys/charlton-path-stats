@@ -49,7 +49,7 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
   // Winter goals keyed by lowercase player name (col C, against the col A name)
   const winter = new Map<string, { player: string; goals: number }>();
 
-  for (const r of rows) {
+  for (const r of rows.slice(1)) { // skip the header row
     const aName = String(r?.[0] ?? "").trim();
     const bGoals = parseGoals(r?.[1]);
     const cGoals = parseGoals(r?.[2]);
