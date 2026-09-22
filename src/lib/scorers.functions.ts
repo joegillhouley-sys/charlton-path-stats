@@ -18,10 +18,9 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
   }
 
   // Sheet layout:
-  //   A: player name (26 summer season)  B: summer goals
-  //   C: player name (26/27 winter season) D: winter goals
+  //   A: player name   B: 26 summer season goals   C: 26/27 winter season goals
   // Row 1 is a header ("26 summer season" / "26/27 winter season").
-  const range = "A1:D1000";
+  const range = "A1:C1000";
   const url = `https://connector-gateway.lovable.dev/google_sheets/v4/spreadsheets/${spreadsheetId}/values/${range}`;
 
   const res = await fetch(url, {
@@ -47,26 +46,19 @@ export const getTopScorers = createServerFn({ method: "GET" }).handler(async ():
 
   // Summer totals keyed by lowercase player name
   const summer = new Map<string, { player: string; goals: number }>();
-  // Winter goals keyed by lowercase player name (may use col C name or col A name)
+  // Winter goals keyed by lowercase player name (col C, against the col A name)
   const winter = new Map<string, { player: string; goals: number }>();
 
-  for (const r of rows) {
+  for (const r of rows.slice(1)) { // skip the header row
     const aName = String(r?.[0] ?? "").trim();
     const bGoals = parseGoals(r?.[1]);
-    const cName = String(r?.[2] ?? "").trim();
-    const dGoals = parseGoals(r?.[3]);
+    const cGoals = parseGoals(r?.[2]);
 
     if (aName && bGoals !== null) {
       summer.set(aName.toLowerCase(), { player: aName, goals: bGoals });
     }
-    // Winter goals may sit next to the player's name in col A (col C empty)
-    // or against a name repeated in col C.
-    if (dGoals !== null) {
-      const key = (cName || aName).toLowerCase();
-      const display = cName || aName;
-      if (display) {
-        winter.set(key, { player: display, goals: dGoals });
-      }
+    if (aName && cGoals !== null) {
+      winter.set(aName.toLowerCase(), { player: aName, goals: cGoals });
     }
   }
 
