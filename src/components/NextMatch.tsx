@@ -21,11 +21,41 @@ function OutcomePip({ outcome }: { outcome: FormGame["outcome"] }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+type Tone = "win" | "draw" | "loss" | "neutral";
+
+function Stat({
+  label,
+  value,
+  tone = "neutral",
+}: {
+  label: string;
+  value: string | number;
+  tone?: Tone;
+}) {
+  const tones: Record<Tone, string> = {
+    win: "bg-success/15 border border-success/35",
+    draw: "bg-muted-foreground/15 border border-muted-foreground/30",
+    loss: "bg-destructive/15 border border-destructive/35",
+    neutral: "bg-muted/60 border border-transparent",
+  };
+  const valueTones: Record<Tone, string> = {
+    win: "text-success",
+    draw: "text-foreground",
+    loss: "text-destructive",
+    neutral: "text-foreground",
+  };
+  const labelTones: Record<Tone, string> = {
+    win: "text-success/80",
+    draw: "text-muted-foreground",
+    loss: "text-destructive/80",
+    neutral: "text-muted-foreground",
+  };
   return (
-    <div className="rounded-lg bg-muted/60 px-2 py-2 text-center">
-      <p className="font-display text-xl leading-none text-foreground">{value}</p>
-      <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+    <div className={`rounded-lg px-2 py-2 text-center ${tones[tone]}`}>
+      <p className={`font-display text-xl leading-none ${valueTones[tone]}`}>{value}</p>
+      <p
+        className={`mt-1 text-[9px] font-bold uppercase tracking-wider ${labelTones[tone]}`}
+      >
         {label}
       </p>
     </div>
@@ -70,9 +100,9 @@ export function NextMatch({ data }: { data: NextMatchData }) {
                 ))}
             </div>
             <div className="grid grid-cols-4 gap-2">
-              <Stat label="Wins" value={t.won} />
-              <Stat label="Drawn" value={t.drawn} />
-              <Stat label="Lost" value={t.lost} />
+              <Stat label="Wins" value={t.won} tone="win" />
+              <Stat label="Drawn" value={t.drawn} tone="draw" />
+              <Stat label="Lost" value={t.lost} tone="loss" />
               <Stat label="GD" value={t.scored - t.conceded > 0 ? `+${t.scored - t.conceded}` : t.scored - t.conceded} />
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
@@ -105,9 +135,9 @@ export function NextMatch({ data }: { data: NextMatchData }) {
         ) : (
           <>
             <div className="grid grid-cols-3 gap-2">
-              <Stat label="Win" value={h.won} />
-              <Stat label="Draws" value={h.drawn} />
-              <Stat label="Defeats" value={h.lost} />
+              <Stat label="Win" value={h.won} tone="win" />
+              <Stat label="Draws" value={h.drawn} tone="draw" />
+              <Stat label="Defeats" value={h.lost} tone="loss" />
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <Stat label="Goals scored" value={h.scored} />
