@@ -8,10 +8,10 @@ function formatDate(date: string) {
 function OutcomePip({ outcome }: { outcome: FormGame["outcome"] }) {
   const cls =
     outcome === "W"
-      ? "bg-primary text-primary-foreground"
+      ? "bg-success text-success-foreground"
       : outcome === "D"
         ? "bg-muted-foreground/30 text-foreground"
-        : "bg-muted text-muted-foreground";
+        : "bg-destructive text-destructive-foreground";
   return (
     <span
       className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${cls}`}
