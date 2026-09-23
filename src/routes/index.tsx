@@ -6,6 +6,8 @@ import { TopScorerCallout } from "@/components/TopScorerCallout";
 import { ScorersTable } from "@/components/ScorersTable";
 import { FixturesList } from "@/components/FixturesList";
 import { LeagueTable } from "@/components/LeagueTable";
+import { NextMatch } from "@/components/NextMatch";
+import { getNextMatch } from "@/lib/next-match.functions";
 import { getFixtures } from "@/lib/fixtures.functions";
 import { getTopScorers } from "@/lib/scorers.functions";
 import { getLeagueTable, getCurrentLeagueTable } from "@/lib/league-table.functions";
@@ -34,6 +36,12 @@ const currentLeagueTableQuery = queryOptions({
   staleTime: 5 * 60_000,
 });
 
+const nextMatchQuery = queryOptions({
+  queryKey: ["next-match"],
+  queryFn: () => getNextMatch(),
+  staleTime: 5 * 60_000,
+});
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -57,6 +65,7 @@ export const Route = createFileRoute("/")({
     context.queryClient.ensureQueryData(scorersQuery);
     context.queryClient.ensureQueryData(leagueTableQuery);
     context.queryClient.ensureQueryData(currentLeagueTableQuery);
+    context.queryClient.ensureQueryData(nextMatchQuery);
   },
   errorComponent: ({ error }) => (
     <div className="p-6 text-center text-destructive">{error.message}</div>
@@ -78,6 +87,13 @@ function HomePage() {
           <SectionTitle eyebrow="26/27 Winter Season" title="Top Scorers" />
           <Suspense fallback={<Skeleton h={200} />}>
             <ScorersSection />
+          </Suspense>
+        </section>
+
+        <section className="mt-10">
+          <SectionTitle eyebrow="Opposition Analysis" title="Next Match" />
+          <Suspense fallback={<Skeleton h={320} />}>
+            <NextMatchSection />
           </Suspense>
         </section>
 
@@ -148,6 +164,11 @@ function ScorerSection() {
 function ScorersSection() {
   const { data } = useSuspenseQuery(scorersQuery);
   return <ScorersTable scorers={data} />;
+}
+
+function NextMatchSection() {
+  const { data } = useSuspenseQuery(nextMatchQuery);
+  return <NextMatch data={data} />;
 }
 
 function FixturesSection() {
