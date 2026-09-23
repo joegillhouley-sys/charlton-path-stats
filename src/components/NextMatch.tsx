@@ -84,7 +84,7 @@ export function NextMatch({ data }: { data: NextMatchData }) {
                 <li key={i} className="flex items-center gap-2 text-xs">
                   <OutcomePip outcome={g.outcome} />
                   <span className="truncate font-medium text-foreground">
-                    {g.homeAway === "H" ? "v" : "@"} {g.opponent}
+                    vs {g.opponent}
                   </span>
                   <span className="ml-auto font-display text-sm text-foreground">
                     {g.scored}-{g.conceded}
