@@ -48,7 +48,7 @@ export function NextMatch({ data }: { data: NextMatchData }) {
       <div className="bg-primary px-4 py-3 text-primary-foreground">
         <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-80">
           {formatDate(data.date)}
-          {data.time ? ` · ${data.time}` : ""} · {data.homeAway === "H" ? "Home" : "Away"}
+          {data.time ? ` · ${data.time}` : ""}
         </p>
         <h3 className="font-display text-2xl uppercase leading-tight">{data.opponent}</h3>
       </div>
@@ -117,9 +117,6 @@ export function NextMatch({ data }: { data: NextMatchData }) {
               {data.headToHead.map((g, i) => (
                 <li key={i} className="flex items-center gap-2 text-xs">
                   <OutcomePip outcome={g.outcome} />
-                  <span className="truncate font-medium text-foreground">
-                    {g.homeAway === "H" ? "Home" : "Away"}
-                  </span>
                   <span className="ml-auto font-display text-sm text-foreground">
                     {g.scored}-{g.conceded}
                   </span>
