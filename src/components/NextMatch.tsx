@@ -83,7 +83,6 @@ export function NextMatch({ data }: { data: NextMatchData }) {
               {data.opponentForm.map((g, i) => (
                 <li key={i} className="flex items-center gap-2 text-xs">
                   <OutcomePip outcome={g.outcome} />
-                  <span className="w-14 shrink-0 text-muted-foreground">{formatDate(g.date)}</span>
                   <span className="truncate font-medium text-foreground">
                     {g.homeAway === "H" ? "v" : "@"} {g.opponent}
                   </span>
@@ -118,7 +117,6 @@ export function NextMatch({ data }: { data: NextMatchData }) {
               {data.headToHead.map((g, i) => (
                 <li key={i} className="flex items-center gap-2 text-xs">
                   <OutcomePip outcome={g.outcome} />
-                  <span className="w-14 shrink-0 text-muted-foreground">{formatDate(g.date)}</span>
                   <span className="truncate font-medium text-foreground">
                     {g.homeAway === "H" ? "Home" : "Away"}
                   </span>
