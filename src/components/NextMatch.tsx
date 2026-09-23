@@ -135,20 +135,20 @@ export function NextMatch({ data }: { data: NextMatchData }) {
         ) : (
           <>
             <div className="grid grid-cols-3 gap-2">
-              <Stat label="Win" value={h.won} tone="win" />
-              <Stat label="Draws" value={h.drawn} tone="draw" />
-              <Stat label="Defeats" value={h.lost} tone="loss" />
+              <Stat label="We won" value={h.won} tone="win" />
+              <Stat label="We drew" value={h.drawn} tone="draw" />
+              <Stat label="We lost" value={h.lost} tone="loss" />
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <Stat label="Goals scored" value={h.scored} />
-              <Stat label="Goals conceded" value={h.conceded} />
+              <Stat label="We scored" value={h.scored} />
+              <Stat label="We conceded" value={h.conceded} />
             </div>
             <ul className="mt-3 space-y-1.5">
               {data.headToHead.map((g, i) => (
                 <li key={i} className="flex items-center gap-2 text-xs">
                   <OutcomePip outcome={g.outcome} />
                   <span className="ml-auto font-display text-sm text-foreground">
-                    {g.scored}-{g.conceded}
+                    us {g.scored} - {g.conceded} them
                   </span>
                 </li>
               ))}
