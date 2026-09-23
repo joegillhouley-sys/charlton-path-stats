@@ -128,7 +128,7 @@ export function NextMatch({ data }: { data: NextMatchData }) {
 
       <div className="p-4">
         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Head-to-head
+          OUR HEAD-TO-HEAD RECORD
         </p>
         {data.headToHead.length === 0 ? (
           <p className="text-sm text-muted-foreground">First ever meeting.</p>
