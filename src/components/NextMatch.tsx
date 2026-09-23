@@ -135,9 +135,9 @@ export function NextMatch({ data }: { data: NextMatchData }) {
         ) : (
           <>
             <div className="grid grid-cols-3 gap-2">
-              <Stat label="Win" value={h.won} />
-              <Stat label="Draws" value={h.drawn} />
-              <Stat label="Defeats" value={h.lost} />
+              <Stat label="Win" value={h.won} tone="win" />
+              <Stat label="Draws" value={h.drawn} tone="draw" />
+              <Stat label="Defeats" value={h.lost} tone="loss" />
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <Stat label="Goals scored" value={h.scored} />
