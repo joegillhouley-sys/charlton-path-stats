@@ -70,7 +70,7 @@ export function NextMatch({ data }: { data: NextMatchData }) {
                 ))}
             </div>
             <div className="grid grid-cols-4 gap-2">
-              <Stat label="Won" value={t.won} />
+              <Stat label="Wins" value={t.won} />
               <Stat label="Drawn" value={t.drawn} />
               <Stat label="Lost" value={t.lost} />
               <Stat label="GD" value={t.scored - t.conceded > 0 ? `+${t.scored - t.conceded}` : t.scored - t.conceded} />
@@ -105,13 +105,13 @@ export function NextMatch({ data }: { data: NextMatchData }) {
         ) : (
           <>
             <div className="grid grid-cols-3 gap-2">
-              <Stat label="Our wins" value={h.won} />
+              <Stat label="Win" value={h.won} />
               <Stat label="Draws" value={h.drawn} />
               <Stat label="Defeats" value={h.lost} />
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <Stat label="Our goals" value={h.scored} />
-              <Stat label="Conceded" value={h.conceded} />
+              <Stat label="Goals scored" value={h.scored} />
+              <Stat label="Goals conceded" value={h.conceded} />
             </div>
             <ul className="mt-3 space-y-1.5">
               {data.headToHead.map((g, i) => (
