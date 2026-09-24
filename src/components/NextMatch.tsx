@@ -148,7 +148,7 @@ export function NextMatch({ data }: { data: NextMatchData }) {
                 <li key={i} className="flex items-center gap-2 text-xs">
                   <OutcomePip outcome={g.outcome} />
                   <span className="ml-auto font-display text-sm text-foreground">
-                    us {g.scored} - {g.conceded} them
+                    Charlton Pathetic {g.scored} - {g.conceded} {data.opponent}
                   </span>
                 </li>
               ))}
