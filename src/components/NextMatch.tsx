@@ -99,11 +99,10 @@ export function NextMatch({ data }: { data: NextMatchData }) {
                   <OutcomePip key={i} outcome={g.outcome} />
                 ))}
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <Stat label="Wins" value={t.won} tone="win" />
               <Stat label="Drawn" value={t.drawn} tone="draw" />
               <Stat label="Lost" value={t.lost} tone="loss" />
-              <Stat label="GD" value={t.scored - t.conceded > 0 ? `+${t.scored - t.conceded}` : t.scored - t.conceded} />
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <Stat label="Goals scored" value={t.scored} />
