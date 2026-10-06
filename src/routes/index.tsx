@@ -182,7 +182,7 @@ function LeagueTableSection() {
   return (
     <LeagueTable
       seasons={[
-        { id: "winter-26-27", label: "26/27 Winter League", rows: winter },
+        { id: "winter-26-27", label: "26/27 WINTER SEASON", rows: winter },
         { id: "summer-26", label: "26 Summer League", rows: summer },
       ]}
     />
