@@ -84,7 +84,7 @@ function HomePage() {
         </Suspense>
 
         <section className="mt-8">
-          <SectionTitle eyebrow="26/27 Winter Season" title="Top Scorers" />
+          <SectionTitle eyebrow="" title="Top Scorers" />
           <Suspense fallback={<Skeleton h={200} />}>
             <ScorersSection />
           </Suspense>
@@ -142,10 +142,13 @@ function Header() {
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="mb-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">
-        {eyebrow}
-      </p>
+      {eyebrow && (
+        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">
+          {eyebrow}
+        </p>
+      )}
       <h2 className="font-display text-2xl uppercase leading-tight text-foreground">
+
         {title}
       </h2>
     </div>
