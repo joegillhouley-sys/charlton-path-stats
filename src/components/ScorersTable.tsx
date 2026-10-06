@@ -1,6 +1,16 @@
+import { useState } from "react";
 import type { Scorer } from "@/lib/scorers.functions";
 
+type Tab = { id: string; label: string };
+
+const TABS: Tab[] = [
+  { id: "season", label: "26/27 Winter Season" },
+  { id: "alltime", label: "All Time" },
+];
+
 export function ScorersTable({ scorers }: { scorers: Scorer[] }) {
+  const [activeId, setActiveId] = useState(TABS[0].id);
+
   if (scorers.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
@@ -8,36 +18,48 @@ export function ScorersTable({ scorers }: { scorers: Scorer[] }) {
       </div>
     );
   }
-  const max = Math.max(...scorers.map((s) => s.totalGoals), 1);
+
+  const isSeason = activeId === "season";
+  const ranked = [...scorers].sort((a, b) =>
+    isSeason
+      ? b.seasonGoals - a.seasonGoals || b.totalGoals - a.totalGoals
+      : b.totalGoals - a.totalGoals || b.seasonGoals - a.seasonGoals,
+  );
+  const value = (s: Scorer) => (isSeason ? s.seasonGoals : s.totalGoals);
+  const max = Math.max(...ranked.map(value), 1);
+
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="flex items-center gap-4 border-b border-border px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-primary" /> This season
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-muted-foreground/40" /> All time
-        </span>
+      <div className="flex border-b border-border" role="tablist">
+        {TABS.map((t) => {
+          const isActive = t.id === activeId;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveId(t.id)}
+              className={`flex-1 px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                isActive
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted/40 text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              {t.label}
+            </button>
+          );
+        })}
       </div>
       <ul className="divide-y divide-border">
-        {scorers.map((s, i) => {
-          const totalPct = Math.max(6, Math.round((s.totalGoals / max) * 100));
-          const seasonPct = Math.max(
-            s.seasonGoals > 0 ? 6 : 0,
-            Math.round((s.seasonGoals / max) * 100),
-          );
+        {ranked.map((s, i) => {
+          const v = value(s);
+          const pct = Math.max(v > 0 ? 6 : 0, Math.round((v / max) * 100));
           return (
             <li key={`${s.player}-${i}`} className="relative">
-              {/* grey all-time bar */}
-              <div
-                className="absolute inset-y-0 left-0 bg-muted-foreground/15"
-                style={{ width: `${totalPct}%` }}
-                aria-hidden
-              />
-              {/* red current-season bar */}
               <div
                 className="absolute inset-y-0 left-0 bg-primary/25"
-                style={{ width: `${seasonPct}%` }}
+                style={{ width: `${pct}%` }}
                 aria-hidden
               />
               <div className="relative flex items-center gap-3 px-4 py-3">
@@ -48,10 +70,10 @@ export function ScorersTable({ scorers }: { scorers: Scorer[] }) {
                   {s.player}
                 </span>
                 <span className="text-xs tabular-nums text-muted-foreground">
-                  {s.totalGoals} all time
+                  {isSeason ? `${s.totalGoals} all time` : `${s.seasonGoals} this season`}
                 </span>
                 <span className="font-display text-2xl tabular-nums text-foreground">
-                  {s.seasonGoals}
+                  {v}
                 </span>
               </div>
             </li>
