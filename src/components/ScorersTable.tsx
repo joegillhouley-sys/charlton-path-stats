@@ -69,9 +69,11 @@ export function ScorersTable({ scorers }: { scorers: Scorer[] }) {
                 <span className="flex-1 truncate font-medium text-foreground">
                   {s.player}
                 </span>
-
-
+                <span className="font-display text-2xl tabular-nums text-foreground">
+                  {v}
+                </span>
               </div>
+
             </li>
           );
         })}
