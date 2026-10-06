@@ -70,7 +70,7 @@ export function ScorersTable({ scorers }: { scorers: Scorer[] }) {
                   {s.player}
                 </span>
                 <span className="text-xs tabular-nums text-muted-foreground">
-                  {isSeason ? `${s.totalGoals} all time` : `${s.seasonGoals} this season`}
+                  {isSeason ? s.totalGoals : s.seasonGoals}
                 </span>
                 <span className="font-display text-2xl tabular-nums text-foreground">
                   {v}
