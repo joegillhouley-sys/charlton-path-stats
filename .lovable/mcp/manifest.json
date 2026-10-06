@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "sdk_version": "3.0.5",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "charlton-path-s-boot",
+      "version": "0.1.0",
+      "title": "Charlton Path's Boot"
+    },
+    "tools": [
+      {
+        "name": "get_fixtures",
+        "title": "Fixtures & results",
+        "description": "List Charlton Pathetic's upcoming fixtures and past results with scores.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": null,
+        "outputSchema": null
+      },
+      {
+        "name": "get_top_scorers",
+        "title": "Top scorers",
+        "description": "Get the team's goalscorers with this season's goals and all-time goals, ranked.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": null,
+        "outputSchema": null
+      },
+      {
+        "name": "get_league_tables",
+        "title": "League standings",
+        "description": "Get the current 26/27 Winter League table and the final 26 Summer League table.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": null,
+        "outputSchema": null
+      },
+      {
+        "name": "get_next_match",
+        "title": "Next match analysis",
+        "description": "Get the next opponent, their last 5 games form and our head-to-head record against them.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": null,
+        "outputSchema": null
+      }
+    ]
+  }
+}
