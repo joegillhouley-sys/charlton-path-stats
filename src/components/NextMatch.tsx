@@ -175,6 +175,8 @@ export function NextMatch({ data }: { data: NextMatchData }) {
           </>
         )}
       </div>
+        </div>
+      )}
     </div>
   );
 }
