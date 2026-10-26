@@ -63,6 +63,7 @@
   --border: oklch(0.9 0.01 30);
   --input: oklch(0.92 0.01 30);
   --ring: oklch(0.52 0.22 28);
+  --badge-metal: #d6d9de;
 }
 
 .dark {
@@ -87,6 +88,7 @@
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.6 0.22 28);
+  --badge-metal: #d6d9de;
 }
 
 @layer base {

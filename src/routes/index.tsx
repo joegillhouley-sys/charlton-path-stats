@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense } from "react";
-import { Crest } from "@/components/Crest";
+import { InteractiveCrest } from "@/components/InteractiveCrest";
 import { TopScorerCallout } from "@/components/TopScorerCallout";
 import { ScorersTable } from "@/components/ScorersTable";
 import { FixturesList } from "@/components/FixturesList";
@@ -121,9 +121,9 @@ function HomePage() {
 function Header() {
   return (
     <header className="bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-2xl items-center gap-5 px-4 py-6 sm:py-8">
-        <Crest size={112} className="shrink-0 drop-shadow-lg ring-4 ring-white/20 rounded-full" />
-        <div>
+      <div className="mx-auto max-w-2xl px-4 pb-7 pt-2 sm:pb-8">
+        <InteractiveCrest />
+        <div className="text-center">
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-80">
             EST. 2025
           </p>
