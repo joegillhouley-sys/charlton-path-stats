@@ -64,6 +64,8 @@ function Stat({
 }
 
 export function NextMatch({ data }: { data: NextMatchData }) {
+  const [open, setOpen] = useState(false);
+
   if (!data) {
     return (
       <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
@@ -76,15 +78,32 @@ export function NextMatch({ data }: { data: NextMatchData }) {
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="bg-primary px-4 py-3 text-primary-foreground">
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-80">
-          {formatDate(data.date)}
-          {data.time ? ` · ${data.time}` : ""}
-        </p>
-        <h3 className="font-display text-2xl uppercase leading-tight">{data.opponent}</h3>
-      </div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center bg-primary px-4 py-3 text-left text-primary-foreground"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-[10px] font-bold uppercase tracking-[0.3em] opacity-80">
+            {formatDate(data.date)}
+            {data.time ? ` · ${data.time}` : ""}
+          </span>
+          <span className="block font-display text-2xl uppercase leading-tight">
+            {data.opponent}
+          </span>
+        </span>
+        <span
+          className={`ml-2 shrink-0 text-lg transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        >
+          ▾
+        </span>
+      </button>
 
-      <div className="border-b border-border p-4">
+      {open && (
+        <div>
+          <div className="border-b border-border p-4">
         <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
           Their last {data.opponentForm.length} games
         </p>
