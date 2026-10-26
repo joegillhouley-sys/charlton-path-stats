@@ -94,7 +94,7 @@ export function NextMatch({ data }: { data: NextMatchData }) {
           </span>
         </span>
         <span
-          className={`ml-2 shrink-0 text-lg transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`ml-2 shrink-0 text-4xl leading-none transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           aria-hidden
         >
           ▾
