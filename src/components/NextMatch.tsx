@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { NextMatchData, FormGame } from "@/lib/next-match.functions";
+import { formatMatchDate } from "@/lib/match-date";
 
 function formatDate(date: string) {
-  const d = new Date(`${date}T12:00:00`);
-  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return formatMatchDate(date);
 }
 
 function OutcomePip({ outcome }: { outcome: FormGame["outcome"] }) {
