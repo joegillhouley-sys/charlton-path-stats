@@ -22,6 +22,7 @@ function Badge({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: s
     canvas.width = canvas.height = 1024;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("The crest artwork could not be prepared.");
+    if (!(source.image instanceof HTMLImageElement)) throw new Error("The crest image could not be loaded.");
     // Remove only the transparent margin, keeping every part of the original crest.
     context.drawImage(source.image, 69, 39, 1113, 1144, 0, 0, 1024, 1024);
     const texture = new THREE.CanvasTexture(canvas);
