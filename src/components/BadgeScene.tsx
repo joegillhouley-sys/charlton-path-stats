@@ -19,18 +19,20 @@ function Badge({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: s
   const source = useTexture(crestAsset.url);
   const { texture, geometry } = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 1024;
+    canvas.width = canvas.height = 2048;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("The crest artwork could not be prepared.");
     if (!(source.image instanceof HTMLImageElement)) throw new Error("The crest image could not be loaded.");
     // Remove only the transparent margin, keeping every part of the original crest.
-    context.drawImage(source.image, 69, 39, 1113, 1144, 0, 0, 1024, 1024);
+    context.drawImage(source.image, 69, 39, 1113, 1144, 0, 0, 2048, 2048);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
+    texture.anisotropy = 16;
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
     return {
       texture,
-      geometry: createBadgeRelief(context.getImageData(0, 0, 1024, 1024).data, 1024),
+      geometry: createBadgeRelief(context.getImageData(0, 0, 2048, 2048).data, 2048),
     };
   }, [source]);
   useEffect(() => () => { texture.dispose(); geometry.dispose(); }, [texture, geometry]);
@@ -69,7 +71,7 @@ function Badge({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: s
 
 export default function BadgeScene({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: string }) {
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 6.6], fov: 36 }} gl={{ alpha: true, antialias: true }}>
+    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 6.6], fov: 36 }} gl={{ alpha: true, antialias: true }}>
       <ambientLight intensity={1.3} />
       <directionalLight position={[3, 4, 6]} intensity={2.3} />
       <directionalLight position={[-4, -1, 3]} intensity={0.6} />
