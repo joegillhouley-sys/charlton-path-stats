@@ -1,14 +1,10 @@
 import { useState } from "react";
 import type { Fixture } from "@/lib/fixtures.functions";
+import { formatMatchDate } from "@/lib/match-date";
 
 function formatDate(d: string | null): string {
   if (!d) return "TBC";
-  const date = new Date(d + "T00:00:00");
-  return date.toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
+  return formatMatchDate(d);
 }
 
 function resultBadge(f: Fixture): { label: string; tone: string } | null {
