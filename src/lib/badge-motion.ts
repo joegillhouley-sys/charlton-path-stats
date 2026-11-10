@@ -3,6 +3,10 @@ export const BADGE_FEEL = {
   burstInterval: 5,
   burstDuration: 0.8,
   burstTurns: 3,
+  // Share of the burst's peak speed handed back as momentum when it ends.
+  burstCoast: 0.4,
+  // The leftover spin settles faster than a flick's momentum.
+  coastDecay: 2.6,
   dragDecay: 0.8,
   maxSpeed: 90,
   superSpeed: 30,
@@ -22,17 +26,20 @@ export type BadgeMotion = {
   effectUntil: number;
   effectArmed: boolean;
   resumeAt: number;
+  autoCoast: boolean;
 };
 
 export function createBadgeMotion(): BadgeMotion {
   return { yaw: -0.12, pitch: 0.04, dragging: false, reducedMotion: false,
     visible: true, velocity: 0, nextBurst: 0, burstStart: null,
-    burstProgress: 0, effectUntil: 0, effectArmed: true, resumeAt: 0 };
+    burstProgress: 0, effectUntil: 0, effectArmed: true, resumeAt: 0, autoCoast: false };
 }
 
 export function startBadgeDrag(state: BadgeMotion, now: number) {
   state.dragging = true;
   state.burstStart = null;
+  // From here the spin belongs to the user, not to the automatic burst.
+  state.autoCoast = false;
   state.nextBurst = now + BADGE_FEEL.burstInterval;
 }
 
@@ -65,11 +72,19 @@ function triggerBadgeEffect(state: BadgeMotion, now: number) {
   }
 }
 
+/** Speed left over when an automatic spin ends. The burst's smoothstep curve peaks at
+ * 1.5x its average rate, so this stays well below the super-speed effect bar. */
+function badgeBurstCoast() {
+  const peak = BADGE_FEEL.burstTurns * Math.PI * 2 / BADGE_FEEL.burstDuration * 1.5;
+  return peak * BADGE_FEEL.burstCoast;
+}
+
 /** Times are seconds; the burst integrates exactly three turns, independent of frame rate. */
 export function stepBadge(state: BadgeMotion, dt: number, now: number) {
   if (state.reducedMotion || !state.visible) {
     state.velocity = 0;
     state.burstStart = null;
+    state.autoCoast = false;
     state.effectUntil = 0;
     state.nextBurst = now + BADGE_FEEL.burstInterval;
     return;
@@ -78,15 +93,18 @@ export function stepBadge(state: BadgeMotion, dt: number, now: number) {
   if (Math.abs(state.velocity) < BADGE_FEEL.superSpeed * 0.5 && now >= state.effectUntil) state.effectArmed = true;
   if (state.dragging) return;
   if (Math.abs(state.velocity) > 0.3) {
-    const decay = Math.exp(-BADGE_FEEL.dragDecay * dt);
-    state.yaw += state.velocity * (1 - decay) / BADGE_FEEL.dragDecay;
+    const rate = state.autoCoast ? BADGE_FEEL.coastDecay : BADGE_FEEL.dragDecay;
+    const decay = Math.exp(-rate * dt);
+    state.yaw += state.velocity * (1 - decay) / rate;
     state.velocity *= decay;
     triggerBadgeEffect(state, now);
-    // Never interrupt a user's momentum with an automatic spin.
-    state.nextBurst = now + BADGE_FEEL.burstInterval;
+    // Never interrupt a user's momentum with an automatic spin. A spin the badge
+    // started itself still keeps the five-second rhythm.
+    if (!state.autoCoast) state.nextBurst = now + BADGE_FEEL.burstInterval;
     return;
   }
   state.velocity = 0;
+  state.autoCoast = false;
   if (state.burstStart === null && now >= state.nextBurst) {
     state.burstStart = now;
     state.burstProgress = 0;
@@ -97,6 +115,10 @@ export function stepBadge(state: BadgeMotion, dt: number, now: number) {
     const eased = progress * progress * (3 - 2 * progress);
     state.yaw += (eased - state.burstProgress) * Math.PI * 2 * BADGE_FEEL.burstTurns;
     state.burstProgress = eased;
-    if (progress === 1) state.burstStart = null;
+    if (progress === 1) {
+      state.burstStart = null;
+      state.velocity = badgeBurstCoast();
+      state.autoCoast = true;
+    }
   } else if (now >= state.resumeAt) state.yaw += BADGE_FEEL.idleSpeed * dt;
 }
