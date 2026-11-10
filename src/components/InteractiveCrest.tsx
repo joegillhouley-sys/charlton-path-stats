@@ -96,8 +96,9 @@ export function InteractiveCrest() {
       }}
     >
       <div className="badge-speed-effect" aria-hidden="true">
-        <span className="badge-speed-ring" />
-        <span className="badge-speed-ring badge-speed-ring-secondary" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={i} className="badge-spark" style={{ "--angle": `${i * 30}deg`, "--delay": `${(i % 3) * 0.25}s` } as React.CSSProperties} />
+        ))}
       </div>
       <ClientOnly fallback={<StaticCrest />}>
         <BadgeBoundary>
