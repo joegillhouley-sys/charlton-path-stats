@@ -1,19 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { createBadgeMotion, dragBadge, finishBadgeDrag, startBadgeDrag, stepBadge } from "./badge-motion";
+import { createBadgeMotion, dragBadge, finishBadgeDrag, startBadgeDrag, stepBadge, type BadgeMotion } from "./badge-motion";
+
+const FRAME = 1 / 60;
+
+/** Advance in real frame steps so leftover spin actually decays. */
+function advance(state: BadgeMotion, from: number, seconds: number) {
+  const frames = Math.round(seconds / FRAME);
+  for (let frame = 1; frame <= frames; frame += 1) stepBadge(state, FRAME, from + frame * FRAME);
+}
 
 describe("badge spinning", () => {
-  it("starts rapid spins every five seconds", () => {
+  it("starts rapid spins every five seconds, even after the leftover spin", () => {
     const state = createBadgeMotion();
-    stepBadge(state, 0, 1);
-    stepBadge(state, 0, 5.99);
-    expect(state.burstStart).toBeNull();
-    stepBadge(state, 0, 6);
-    expect(state.burstStart).toBe(6);
-    stepBadge(state, 0, 6.8);
-    stepBadge(state, 0, 10.99);
-    expect(state.burstStart).toBeNull();
-    stepBadge(state, 0, 11);
-    expect(state.burstStart).toBe(11);
+    const bursts: number[] = [];
+    let previous = state.burstStart;
+    const frames = Math.round(12 / FRAME);
+    for (let frame = 1; frame <= frames; frame += 1) {
+      const now = 1 + frame * FRAME;
+      stepBadge(state, FRAME, now);
+      if (previous === null && state.burstStart !== null) bursts.push(now);
+      previous = state.burstStart;
+    }
+    expect(bursts).toHaveLength(2);
+    expect(bursts[0]).toBeCloseTo(6, 1);
+    expect(bursts[1] - bursts[0]).toBeCloseTo(5, 1);
   });
   it("completes exactly three fast turns in each burst", () => {
     const state = createBadgeMotion();
@@ -23,6 +33,20 @@ describe("badge spinning", () => {
     stepBadge(state, 0, 6.4);
     stepBadge(state, 0, 6.81);
     expect(state.yaw - start).toBeCloseTo(3 * 2 * Math.PI, 10);
+  });
+  it("leaves the badge gliding on after an automatic spin", () => {
+    const state = createBadgeMotion();
+    stepBadge(state, 0, 1);
+    stepBadge(state, 0, 6);
+    stepBadge(state, 0, 6.81);
+    expect(state.burstStart).toBeNull();
+    expect(state.velocity).toBeGreaterThan(10);
+    const yaw = state.yaw;
+    advance(state, 6.81, 1.6);
+    // Roughly three quarters of an extra turn, then it settles back to idle drift.
+    expect(state.yaw - yaw).toBeGreaterThan(4);
+    expect(state.velocity).toBeLessThan(0.31);
+    expect(state.effectUntil).toBe(0);
   });
   it("builds speed with repeated flicks and keeps spinning after release", () => {
     const state = createBadgeMotion();
