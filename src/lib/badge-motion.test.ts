@@ -38,11 +38,11 @@ describe("badge spinning", () => {
     const state = createBadgeMotion();
     stepBadge(state, 0, 1);
     stepBadge(state, 0, 6);
-    stepBadge(state, 0, 6.8);
+    stepBadge(state, 0, 6.81);
     expect(state.burstStart).toBeNull();
     expect(state.velocity).toBeGreaterThan(10);
     const yaw = state.yaw;
-    advance(state, 6.8, 1.6);
+    advance(state, 6.81, 1.6);
     // Roughly three quarters of an extra turn, then it settles back to idle drift.
     expect(state.yaw - yaw).toBeGreaterThan(4);
     expect(state.velocity).toBeLessThan(0.31);
