@@ -11,3 +11,5 @@
 
 - Load the interactive crest scene dynamically behind ClientOnly; keep the stats page server-rendered and WebGL browser-only.
 - Derive the badge's relief from the existing crest artwork, sharing one geometry and texture across both outward-facing sides to preserve its details efficiently.
+- Keep badge timing and inertia in the pure badge-motion module with tests; the scene's single frame callback advances it without React frame updates.
+- Badge verification uses data-scene-ready and data-super-spin on the crest wrapper; development-only window.__badge exposes a state snapshot and sim(seconds) for deterministic checks on software WebGL.
