@@ -1,7 +1,7 @@
 import { ClientOnly } from "@tanstack/react-router";
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Crest } from "@/components/Crest";
-import type { BadgeMotion } from "@/components/BadgeScene";
+import { createBadgeMotion, dragBadge, finishBadgeDrag, startBadgeDrag, stepBadge } from "@/lib/badge-motion";
 
 const BadgeScene = lazy(() => import("@/components/BadgeScene"));
 
@@ -17,8 +17,8 @@ class BadgeBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
 export function InteractiveCrest() {
   const container = useRef<HTMLDivElement>(null);
-  const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
-  const motion = useRef<BadgeMotion>({ yaw: -0.12, pitch: 0.04, dragging: false, resumeAt: 0, reducedMotion: false, visible: true });
+  const pointer = useRef<{ id: number; x: number; y: number; time: number } | null>(null);
+  const motion = useRef(createBadgeMotion());
   const [surface, setSurface] = useState<string>();
 
   useEffect(() => {
@@ -34,10 +34,26 @@ export function InteractiveCrest() {
     return () => { media.removeEventListener("change", update); observer.disconnect(); };
   }, []);
 
-  const finishDrag = () => {
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const debug = {
+      get state() { return { ...motion.current }; },
+      sim(seconds: number) {
+        const now = performance.now() / 1000;
+        for (let elapsed = 0; elapsed < seconds; elapsed += 1 / 60) {
+          stepBadge(motion.current, 1 / 60, now + elapsed);
+        }
+      },
+    };
+    const target = window as typeof window & { __badge?: typeof debug };
+    target.__badge = debug;
+    return () => { delete target.__badge; };
+  }, []);
+
+  const finishDrag = (cancelled = false) => {
+    if (!pointer.current) return;
     pointer.current = null;
-    motion.current.dragging = false;
-    motion.current.resumeAt = performance.now() + 1800;
+    finishBadgeDrag(motion.current, performance.now() / 1000, cancelled);
   };
 
   return (
@@ -50,21 +66,23 @@ export function InteractiveCrest() {
       onPointerDown={(event) => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
-        pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        motion.current.dragging = true;
+        const now = performance.now() / 1000;
+        pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: now };
+        startBadgeDrag(motion.current, now);
       }}
       onPointerMove={(event) => {
         const previous = pointer.current;
         if (!previous || previous.id !== event.pointerId) return;
-        const sensitivity = Math.PI * 2 / event.currentTarget.clientWidth;
-        motion.current.yaw += (event.clientX - previous.x) * sensitivity;
-        motion.current.pitch = Math.max(-0.85, Math.min(0.85, motion.current.pitch + (event.clientY - previous.y) * sensitivity));
+        const now = performance.now() / 1000;
+        dragBadge(motion.current, event.clientX - previous.x, event.clientY - previous.y,
+          event.currentTarget.clientWidth, now - previous.time, now);
         previous.x = event.clientX;
         previous.y = event.clientY;
+        previous.time = now;
       }}
-      onPointerUp={finishDrag}
-      onPointerCancel={finishDrag}
-      onLostPointerCapture={finishDrag}
+      onPointerUp={() => finishDrag()}
+      onPointerCancel={() => finishDrag(true)}
+      onLostPointerCapture={() => finishDrag(true)}
       onKeyDown={(event) => {
         if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
         event.preventDefault();
@@ -72,9 +90,15 @@ export function InteractiveCrest() {
         if (event.key === "ArrowRight") motion.current.yaw += 0.15;
         if (event.key === "ArrowUp") motion.current.pitch = Math.max(-0.85, motion.current.pitch - 0.15);
         if (event.key === "ArrowDown") motion.current.pitch = Math.min(0.85, motion.current.pitch + 0.15);
-        motion.current.resumeAt = performance.now() + 1800;
+        motion.current.burstStart = null;
+        motion.current.resumeAt = performance.now() / 1000 + 1.8;
+        motion.current.nextBurst = performance.now() / 1000 + 5;
       }}
     >
+      <div className="badge-speed-effect" aria-hidden="true">
+        <span className="badge-speed-ring" />
+        <span className="badge-speed-ring badge-speed-ring-secondary" />
+      </div>
       <ClientOnly fallback={<StaticCrest />}>
         <BadgeBoundary>
           <Suspense fallback={<StaticCrest />}>

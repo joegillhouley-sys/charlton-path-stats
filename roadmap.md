@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add five-second triple-spin bursts, flick momentum, and a three-second super-spin effect; verify timing and desktop/mobile rendering.
+
 - [x] Create a large raised 3D crest in the header with identical front/back artwork.
 - [x] Add idle rotation and mouse/touch dragging; verify desktop and mobile.
 

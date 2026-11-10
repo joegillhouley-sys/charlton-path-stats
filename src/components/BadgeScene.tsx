@@ -4,15 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import crestAsset from "@/assets/crest.png.asset.json";
 import { createBadgeRelief } from "@/lib/badge-geometry";
-
-export type BadgeMotion = {
-  yaw: number;
-  pitch: number;
-  dragging: boolean;
-  resumeAt: number;
-  reducedMotion: boolean;
-  visible: boolean;
-};
+import { stepBadge, type BadgeMotion } from "@/lib/badge-motion";
 
 function Badge({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: string }) {
   const group = useRef<THREE.Group>(null);
@@ -41,11 +33,14 @@ function Badge({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: s
     const badge = group.current;
     if (!badge) return;
     const state = motion.current;
-    const dt = Math.min(rawDelta, 0.05);
-    if (!state.dragging && !state.reducedMotion && state.visible && performance.now() > state.resumeAt) {
-      state.yaw += dt * 0.22;
-    }
+    const now = performance.now() / 1000;
+    stepBadge(state, Math.min(rawDelta, 0.05), now);
     badge.rotation.set(state.pitch, state.yaw, 0, "YXZ");
+    const wrapper = badge.parent?.userData.wrapper as HTMLElement | undefined;
+    if (wrapper) {
+      wrapper.dataset.sceneReady = "1";
+      wrapper.dataset.superSpin = String(now < state.effectUntil && !state.reducedMotion && state.visible);
+    }
   });
 
   return (
@@ -71,7 +66,8 @@ function Badge({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: s
 
 export default function BadgeScene({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: string }) {
   return (
-    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 6.6], fov: 36 }} gl={{ alpha: true, antialias: true }}>
+    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 6.6], fov: 36 }} gl={{ alpha: true, antialias: true }}
+      onCreated={({ scene, gl }) => { scene.userData.wrapper = gl.domElement.closest(".crest-display"); }}>
       <ambientLight intensity={1.3} />
       <directionalLight position={[3, 4, 6]} intensity={2.3} />
       <directionalLight position={[-4, -1, 3]} intensity={0.6} />
