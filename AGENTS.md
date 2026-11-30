@@ -13,3 +13,4 @@
 - Derive the badge's relief from the existing crest artwork, sharing one geometry and texture across both outward-facing sides to preserve its details efficiently.
 - Keep badge timing and inertia in the pure badge-motion module with tests; the scene's single frame callback advances it without React frame updates.
 - Badge verification uses data-scene-ready and data-super-spin on the crest wrapper; development-only window.__badge exposes a state snapshot and sim(seconds) for deterministic checks on software WebGL.
+- Keep match difficulty in a pure tested helper using equal-weight current-season last-five points percentage and current league rank, never venue; reuse the next-match page fetch for standings to avoid inconsistent evidence.

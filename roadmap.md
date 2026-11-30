@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add next-match preview difficulty /5 from current form and current standings, excluding home/away; verify real opponent and mobile layout.
+
 - [x] Replace super-spin dotted rings with a three-second jump and fireworks; preserve spin controls and verify desktop/mobile.
 
 - [x] Leave leftover momentum on the badge after each automatic spin, without disturbing the five-second rhythm.

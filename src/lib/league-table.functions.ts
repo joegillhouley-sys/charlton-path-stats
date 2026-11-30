@@ -46,7 +46,7 @@ function cleanTeamName(s: string): string {
     .trim();
 }
 
-function parseLeagueTable(html: string): LeagueRow[] {
+export function parseLeagueTable(html: string): LeagueRow[] {
   const idx = html.search(/League Table/i);
   if (idx === -1) return [];
   const after = html.slice(idx);

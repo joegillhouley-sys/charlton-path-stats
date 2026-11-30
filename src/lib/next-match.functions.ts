@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { parseLeagueTable, type LeagueRow } from "./league-table.functions";
+import { matchDifficulty } from "./match-difficulty";
 
 const CURRENT_URL = "https://footballmundial.com/info/leagues/11903";
 const PREVIOUS_URL = "https://footballmundial.com/info/leagues/11903/seasons/40191";
@@ -30,6 +32,7 @@ export type NextMatchData = {
   time: string | null;
   homeAway: "H" | "A";
   opponentForm: FormGame[];
+  difficulty: number | null;
   opponentTotals: { played: number; won: number; drawn: number; lost: number; scored: number; conceded: number };
   headToHead: FormGame[];
   headToHeadRecord: { played: number; won: number; drawn: number; lost: number; scored: number; conceded: number };
@@ -108,8 +111,9 @@ function tally(games: FormGame[]) {
 
 async function load(url: string, season: "current" | "previous") {
   const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 CharltonPatheticBot" } });
-  if (!res.ok) return { played: [], upcoming: [] };
-  return parsePanels(await res.text(), season);
+  if (!res.ok) return { played: [], upcoming: [], leagueTable: [] as LeagueRow[] };
+  const html = await res.text();
+  return { ...parsePanels(html, season), leagueTable: season === "current" ? parseLeagueTable(html) : [] };
 }
 
 export const getNextMatch = createServerFn({ method: "GET" }).handler(
@@ -140,6 +144,8 @@ export const getNextMatch = createServerFn({ method: "GET" }).handler(
       .filter((m) => m.home === opponent || m.away === opponent)
       .map((m) => toFormGame(m, opponent));
     const opponentForm = opponentGames.slice(0, 5);
+    const standing = current.leagueTable.find((row) => row.team.trim().toUpperCase() === opponent.trim().toUpperCase());
+    const difficulty = matchDifficulty(opponentGames, standing?.position ?? null, current.leagueTable.length);
 
     const headToHead = allPlayed
       .filter(
@@ -155,6 +161,7 @@ export const getNextMatch = createServerFn({ method: "GET" }).handler(
       time: next.time,
       homeAway: weAreHome ? "H" : "A",
       opponentForm,
+      difficulty,
       opponentTotals: tally(opponentForm),
       headToHead,
       headToHeadRecord: tally(headToHead),

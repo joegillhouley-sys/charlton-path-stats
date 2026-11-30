@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { NextMatchData, FormGame } from "@/lib/next-match.functions";
 import { formatMatchDate } from "@/lib/match-date";
+import { Button } from "@/components/ui/button";
 
 function formatDate(date: string) {
   return formatMatchDate(date);
@@ -78,11 +79,11 @@ export function NextMatch({ data }: { data: NextMatchData }) {
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <button
+      <Button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center bg-primary px-4 py-3 text-left text-primary-foreground"
+        className="flex h-auto w-full items-center justify-start gap-2 whitespace-normal rounded-none bg-primary px-4 py-3 text-left text-primary-foreground shadow-none"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[10px] font-bold uppercase tracking-[0.3em] opacity-80">
@@ -93,13 +94,17 @@ export function NextMatch({ data }: { data: NextMatchData }) {
             {data.opponent}
           </span>
         </span>
+        <span className="ml-2 shrink-0 text-center" aria-label={`Difficulty ${data.difficulty === null ? "unavailable" : `${data.difficulty} out of 5`}`}>
+          <span className="block text-[9px] font-bold uppercase opacity-80">Difficulty</span>
+          <span className="block font-display text-2xl leading-tight">{data.difficulty ?? "—"}<span className="text-sm opacity-80">/5</span></span>
+        </span>
         <span
           className={`ml-2 shrink-0 text-4xl leading-none transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           aria-hidden
         >
           ▾
         </span>
-      </button>
+      </Button>
 
       {open && (
         <div>
