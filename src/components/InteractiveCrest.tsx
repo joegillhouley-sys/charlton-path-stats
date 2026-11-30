@@ -1,5 +1,5 @@
 import { ClientOnly } from "@tanstack/react-router";
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Crest } from "@/components/Crest";
 import { createBadgeMotion, dragBadge, finishBadgeDrag, startBadgeDrag, stepBadge } from "@/lib/badge-motion";
 
@@ -97,7 +97,7 @@ export function InteractiveCrest() {
     >
       <div className="badge-speed-effect" aria-hidden="true">
         {Array.from({ length: 12 }, (_, i) => (
-          <span key={i} className="badge-spark" style={{ "--angle": `${i * 30}deg`, "--delay": `${(i % 3) * 0.25}s` } as React.CSSProperties} />
+          <span key={i} className="badge-spark" style={{ "--angle": `${i * 30}deg`, "--delay": `${(i % 3) * 0.25}s` } as CSSProperties} />
         ))}
       </div>
       <ClientOnly fallback={<StaticCrest />}>

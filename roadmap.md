@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Replace super-spin dotted rings with a three-second jump and fireworks; preserve spin controls and verify desktop/mobile.
+
 - [x] Leave leftover momentum on the badge after each automatic spin, without disturbing the five-second rhythm.
 
 - [x] Add five-second triple-spin bursts, flick momentum, and a three-second super-spin effect; verify timing and desktop/mobile rendering.
