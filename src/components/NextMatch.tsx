@@ -95,7 +95,7 @@ export function NextMatch({ data }: { data: NextMatchData }) {
           </span>
         </span>
         <span className="ml-2 shrink-0 text-center" aria-label={`Difficulty ${data.difficulty === null ? "unavailable" : `${data.difficulty} out of 5`}`}>
-          <span className="block text-[9px] font-bold uppercase opacity-80">Difficulty</span>
+          <span className="block text-[9px] font-bold uppercase opacity-80">DIFFICULTY RATING{"\n"}</span>
           <span className="block font-display text-2xl leading-tight">{data.difficulty ?? "—"}<span className="text-sm opacity-80">/5</span></span>
         </span>
         <span
