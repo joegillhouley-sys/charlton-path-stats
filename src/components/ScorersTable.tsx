@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Scorer } from "@/lib/scorers.functions";
+import { rankScorers } from "@/lib/scorer-ranking";
 
 type Tab = { id: string; label: string };
 
@@ -20,11 +21,7 @@ export function ScorersTable({ scorers }: { scorers: Scorer[] }) {
   }
 
   const isSeason = activeId === "season";
-  const ranked = [...scorers].sort((a, b) =>
-    isSeason
-      ? b.seasonGoals - a.seasonGoals || b.totalGoals - a.totalGoals
-      : b.totalGoals - a.totalGoals || b.seasonGoals - a.seasonGoals,
-  );
+  const ranked = rankScorers(scorers, isSeason);
   const value = (s: Scorer) => (isSeason ? s.seasonGoals : s.totalGoals);
   const max = Math.max(...ranked.map(value), 1);
 
@@ -51,6 +48,9 @@ export function ScorersTable({ scorers }: { scorers: Scorer[] }) {
           );
         })}
       </div>
+      {ranked.length === 0 && (
+        <p className="p-6 text-center text-sm text-muted-foreground">No scorers yet.</p>
+      )}
       <ul className="divide-y divide-border">
         {ranked.map((s, i) => {
           const v = value(s);

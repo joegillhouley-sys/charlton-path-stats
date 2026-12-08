@@ -14,3 +14,4 @@
 - Keep badge timing and inertia in the pure badge-motion module with tests; the scene's single frame callback advances it without React frame updates.
 - Badge verification uses data-scene-ready and data-super-spin on the crest wrapper; development-only window.__badge exposes a state snapshot and sim(seconds) for deterministic checks on software WebGL.
 - Keep match difficulty in a pure tested helper using equal-weight current-season last-five points percentage and current league rank, never venue; reuse the next-match page fetch for standings to avoid inconsistent evidence.
+- Keep scorer tab filtering and ranking in a pure tested helper so presentation can omit zero-season scorers without discarding their all-time data.
