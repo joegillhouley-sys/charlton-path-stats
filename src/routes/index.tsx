@@ -7,6 +7,8 @@ import { ScorersTable } from "@/components/ScorersTable";
 import { FixturesList } from "@/components/FixturesList";
 import { LeagueTable } from "@/components/LeagueTable";
 import { NextMatch } from "@/components/NextMatch";
+import { MatchReport } from "@/components/MatchReport";
+import { latestMatchReport } from "@/lib/match-report";
 import { getNextMatch } from "@/lib/next-match.functions";
 import { getFixtures } from "@/lib/fixtures.functions";
 import { getTopScorers } from "@/lib/scorers.functions";
@@ -95,6 +97,11 @@ function HomePage() {
           <Suspense fallback={<Skeleton h={320} />}>
             <NextMatchSection />
           </Suspense>
+        </section>
+
+        <section className="mt-10">
+          <SectionTitle eyebrow="" title="Match Report" />
+          <MatchReport report={latestMatchReport} />
         </section>
 
         <section className="mt-10">

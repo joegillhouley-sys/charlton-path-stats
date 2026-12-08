@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add Match Report below Next Match using supplied write-ups; verify the initial empty state and desktop/mobile placement.
+- [ ] Add and verify the first populated match report — waiting for the user's write-up, opponent, match date and final score.
+
 - [x] Add next-match preview difficulty /5 from current form and current standings, excluding home/away; verify real opponent and mobile layout.
 
 - [x] Replace super-spin dotted rings with a three-second jump and fireworks; preserve spin controls and verify desktop/mobile.
