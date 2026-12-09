@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add shared emoji reactions to the match report without sign-in; verify selection, shared counts, persistence and removal on desktop/mobile.
+
 - [x] Add Match Report below Next Match using supplied write-ups; verify the initial empty state and desktop/mobile placement.
 - [x] Add the supplied Ndidi Party 2–2 report for 7 December 2026; verify original text, date, score and dropdown on desktop/mobile.
 

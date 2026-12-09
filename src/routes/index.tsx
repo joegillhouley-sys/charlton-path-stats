@@ -9,6 +9,7 @@ import { LeagueTable } from "@/components/LeagueTable";
 import { NextMatch } from "@/components/NextMatch";
 import { MatchReport } from "@/components/MatchReport";
 import { latestMatchReport } from "@/lib/match-report";
+import { reportReactionsQuery } from "@/lib/match-report-reactions.queries";
 import { getNextMatch } from "@/lib/next-match.functions";
 import { getFixtures } from "@/lib/fixtures.functions";
 import { getTopScorers } from "@/lib/scorers.functions";
@@ -68,6 +69,7 @@ export const Route = createFileRoute("/")({
     context.queryClient.ensureQueryData(leagueTableQuery);
     context.queryClient.ensureQueryData(currentLeagueTableQuery);
     context.queryClient.ensureQueryData(nextMatchQuery);
+    if (latestMatchReport) context.queryClient.ensureQueryData(reportReactionsQuery(latestMatchReport.id));
   },
   errorComponent: ({ error }) => (
     <div className="p-6 text-center text-destructive">{(error as Error).message}</div>

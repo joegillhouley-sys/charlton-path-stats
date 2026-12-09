@@ -1,4 +1,5 @@
 export interface MatchReportData {
+  id: string;
   opponent: string;
   /** Match date in YYYY-MM-DD format. */
   date: string;
@@ -10,6 +11,7 @@ export interface MatchReportData {
 
 // Add only a report supplied by the team; never substitute generated commentary.
 export const latestMatchReport: MatchReportData | null = {
+  "id": "2026-12-07-ndidi-party",
   "opponent": "Ndidi Party",
   "date": "2026-12-07",
   "ourScore": 2,

@@ -15,4 +15,5 @@
 - Badge verification uses data-scene-ready and data-super-spin on the crest wrapper; development-only window.__badge exposes a state snapshot and sim(seconds) for deterministic checks on software WebGL.
 - Keep match difficulty in a pure tested helper using equal-weight current-season last-five points percentage and current league rank, never venue; reuse the next-match page fetch for standings to avoid inconsistent evidence.
 - Keep scorer tab filtering and ranking in a pure tested helper so presentation can omit zero-season scorers without discarding their all-time data.
-- Keep supplied match-report content in a browser-safe data module separate from its collapsible presentation; this allows chat-supplied write-ups without adding a report editor or backend changes.
+- Keep supplied match-report content in a browser-safe data module separate from its collapsible presentation; register each stable report ID as a reaction target when adding a report.
+- Persist anonymous report reactions through validated public server functions and restricted database RPCs; expose only aggregate counts and the caller's selections, keep visitor hashes private, and use explicit idempotent add/remove requests to avoid duplicate counts.

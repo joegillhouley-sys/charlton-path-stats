@@ -29,6 +29,7 @@ export type Database = {
           their_score: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           external_key?: string | null
@@ -59,12 +60,78 @@ export type Database = {
         }
         Relationships: []
       }
+      match_report_reaction_targets: {
+        Row: {
+          report_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          report_id: string
+        }
+        Update: {
+          report_id?: string
+        }
+        Relationships: []
+      }
+      match_report_reactions: {
+        Row: {
+          active: boolean
+          emoji: string
+          report_id: string
+          updated_at: string
+          visitor_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          emoji: string
+          report_id: string
+          updated_at?: string
+          visitor_hash: string
+        }
+        Update: {
+          active?: boolean
+          emoji?: string
+          report_id?: string
+          updated_at?: string
+          visitor_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_report_reactions_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "match_report_reaction_targets"
+            referencedColumns: ["report_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_match_report_reactions: {
+        Args: { _report_id: string; _visitor_token?: string }
+        Returns: {
+          emoji: string
+          selected: boolean
+          total: number
+        }[]
+      }
+      set_match_report_reaction: {
+        Args: {
+          _active: boolean
+          _emoji: string
+          _report_id: string
+          _visitor_token: string
+        }
+        Returns: {
+          emoji: string
+          selected: boolean
+          total: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
