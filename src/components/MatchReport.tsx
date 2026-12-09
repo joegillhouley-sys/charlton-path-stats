@@ -7,25 +7,58 @@ import type { MatchReportData } from "@/lib/match-report";
 
 /**
  * Turns the raw report text into clean paragraphs.
- * - Handles real line breaks and literal "\n" text
- * - Blank lines mark a new paragraph; if there are none, each line becomes its own paragraph
- * - Collapses stray spaces/line breaks inside a paragraph into single spaces
+ * - If the text has blank lines between paragraphs, those are used.
+ * - If the text is hard-wrapped (a line break at the end of every line, e.g. pasted
+ *   from a PDF or Word doc), the lines are joined back together and a new paragraph
+ *   starts only where one really ends: a short line that finishes a sentence,
+ *   a very short line, or a label line like "Lineup: ...".
  */
 function toParagraphs(body: string): string[] {
   const text = body
     .replace(/\\r\\n|\\n/g, "\n") // literal "\n" stored as text
     .replace(/\r\n?/g, "\n")
-    .replace(/[ \t\u00A0]+\n/g, "\n") // trailing spaces before a line break
     .trim();
 
   if (!text) return [];
 
-  const hasBlankLines = /\n\s*\n/.test(text);
-  const chunks = hasBlankLines ? text.split(/\n\s*\n+/) : text.split(/\n+/);
+  // Text already has blank lines between paragraphs: use those.
+  if (/\n\s*\n/.test(text)) {
+    return text
+      .split(/\n\s*\n+/)
+      .map((chunk) => chunk.replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+  }
 
-  return chunks
-    .map((chunk) => chunk.replace(/\s+/g, " ").trim())
+  // Hard-wrapped text: rejoin lines into paragraphs.
+  const lines = text
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
     .filter(Boolean);
+  const maxLen = Math.max(...lines.map((line) => line.length));
+
+  const paragraphs: string[] = [];
+  let current: string[] = [];
+  const flush = () => {
+    if (current.length) {
+      paragraphs.push(current.join(" "));
+      current = [];
+    }
+  };
+
+  for (const line of lines) {
+    const isLabel = /^[A-Z][A-Za-z ]{0,20}:\s/.test(line); // e.g. "Lineup: ..."
+    if (isLabel) flush();
+    current.push(line);
+
+    const endsSentence = /[.!?…]["'”’)]*$/.test(line);
+    const isShort = line.length < maxLen * 0.9;
+    const isVeryShort = line.length < maxLen * 0.6;
+
+    if ((endsSentence && isShort) || isVeryShort || isLabel) flush();
+  }
+  flush();
+
+  return paragraphs;
 }
 
 export function MatchReport({ report }: { report: MatchReportData | null }) {
