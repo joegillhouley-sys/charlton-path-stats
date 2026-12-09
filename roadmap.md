@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Add Match Report below Next Match using supplied write-ups; verify the initial empty state and desktop/mobile placement.
-- [ ] Add and verify the first populated match report — waiting for the user's write-up, opponent, match date and final score.
+- [x] Add the supplied Ndidi Party 2–2 report for 7 December 2026; verify original text, date, score and dropdown on desktop/mobile.
 
 - [x] Add next-match preview difficulty /5 from current form and current standings, excluding home/away; verify real opponent and mobile layout.
 
