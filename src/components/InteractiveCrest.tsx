@@ -1,7 +1,7 @@
 import { ClientOnly } from "@tanstack/react-router";
-import { Component, lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Crest } from "@/components/Crest";
-import { createBadgeMotion, dragBadge, finishBadgeDrag, startBadgeDrag, stepBadge } from "@/lib/badge-motion";
+import { createBadgeMotion, stepBadge } from "@/lib/badge-motion";
 
 const BadgeScene = lazy(() => import("@/components/BadgeScene"));
 
@@ -15,9 +15,161 @@ class BadgeBoundary extends Component<{ children: ReactNode }, { failed: boolean
   render() { return this.state.failed ? <StaticCrest /> : this.props.children; }
 }
 
+const CELL = 3; // particle size in CSS px
+const BRUSH = 25; // swipe radius
+const HOLD = 1000; // ms after release before particles return
+const RETURN = 700;
+
+type Dust = { x: number; y: number; dx: number; dy: number; vx: number; vy: number; color: string };
+
+/** Lets a swipe anywhere in the header scatter only the parts of the badge it crosses. */
+function attachDisintegration(badge: HTMLElement) {
+  const header = badge.closest("header");
+  if (!header || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const overlay = document.createElement("canvas");
+  const sampler = document.createElement("canvas");
+  const ctx = overlay.getContext("2d");
+  const sample = sampler.getContext("2d", { willReadFrequently: true });
+  if (!ctx || !sample) return;
+
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2";
+  const previous = { position: header.style.position, touch: header.style.touchAction, select: header.style.userSelect };
+  Object.assign(header.style, { position: "relative", touchAction: "none", userSelect: "none" });
+  header.appendChild(overlay);
+
+  const dust = new Map<string, Dust>();
+  let last: { id: number; x: number; y: number } | null = null;
+  let releasedAt = 0;
+  let frame = 0;
+  let time = 0;
+
+  const draw = (now: number) => {
+    const source = badge.querySelector("canvas");
+    const dt = Math.min((now - time) / 1000, 0.05);
+    time = now;
+    const h = header.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.round(h.width * dpr);
+    const height = Math.round(h.height * dpr);
+    if (overlay.width !== width || overlay.height !== height) Object.assign(overlay, { width, height });
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, h.width, h.height);
+
+    const back = last ? 0 : Math.min(1, Math.max(0, (now - releasedAt - HOLD) / RETURN));
+    if (!source || !dust.size || back === 1) {
+      dust.clear();
+      if (source) source.style.opacity = "1";
+      frame = 0;
+      return;
+    }
+
+    // Redraw the still-rotating badge here, then cut out the scattered cells.
+    const r = source.getBoundingClientRect();
+    const left = r.left - h.left;
+    const top = r.top - h.top;
+    source.style.opacity = "0";
+    ctx.drawImage(source, left, top, r.width, r.height);
+    for (const p of dust.values()) ctx.clearRect(left + p.x, top + p.y, CELL, CELL);
+
+    const k = back * back * (3 - 2 * back);
+    for (const p of dust.values()) {
+      if (back === 0) {
+        p.dx += p.vx * dt;
+        p.dy += p.vy * dt;
+        p.vx *= Math.exp(-2.5 * dt);
+        p.vy = p.vy * Math.exp(-2.5 * dt) - 12 * dt;
+      }
+      const size = CELL * (0.6 + 0.4 * k);
+      ctx.globalAlpha = 0.55 + 0.45 * k;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(left + p.x + p.dx * (1 - k), top + p.y + p.dy * (1 - k), size, size);
+    }
+    ctx.globalAlpha = 1;
+    frame = requestAnimationFrame(draw);
+  };
+
+  const scatter = (x0: number, y0: number, x1: number, y1: number) => {
+    const source = badge.querySelector("canvas");
+    if (!source) return;
+    const r = source.getBoundingClientRect();
+    const ax = x0 - r.left, ay = y0 - r.top;
+    const vx = x1 - x0, vy = y1 - y0;
+    const length = Math.hypot(vx, vy);
+    if (!length) return;
+    const minX = Math.max(0, Math.floor((Math.min(ax, ax + vx) - BRUSH) / CELL));
+    const maxX = Math.min(Math.ceil(r.width / CELL), Math.ceil((Math.max(ax, ax + vx) + BRUSH) / CELL));
+    const minY = Math.max(0, Math.floor((Math.min(ay, ay + vy) - BRUSH) / CELL));
+    const maxY = Math.min(Math.ceil(r.height / CELL), Math.ceil((Math.max(ay, ay + vy) + BRUSH) / CELL));
+    if (minX >= maxX || minY >= maxY) return; // missed the badge
+
+    // Read the colours currently on screen, one pixel per particle.
+    sampler.width = Math.ceil(r.width / CELL);
+    sampler.height = Math.ceil(r.height / CELL);
+    sample.drawImage(source, 0, 0, r.width / CELL, r.height / CELL);
+    const pixels = sample.getImageData(0, 0, sampler.width, sampler.height).data;
+
+    for (let gy = minY; gy < maxY; gy++) {
+      for (let gx = minX; gx < maxX; gx++) {
+        const i = (gy * sampler.width + gx) * 4;
+        const key = `${gx},${gy}`;
+        if (pixels[i + 3]! < 40 || dust.has(key)) continue;
+        const px = (gx + 0.5) * CELL - ax, py = (gy + 0.5) * CELL - ay;
+        const t = Math.max(0, Math.min(1, (px * vx + py * vy) / (length * length)));
+        if (Math.hypot(px - vx * t, py - vy * t) > BRUSH) continue;
+        const speed = 50 + Math.random() * 110;
+        dust.set(key, {
+          x: gx * CELL, y: gy * CELL, dx: 0, dy: 0,
+          vx: (vx / length) * speed + (Math.random() - 0.5) * 70,
+          vy: (vy / length) * speed + (Math.random() - 0.5) * 70,
+          color: `rgb(${pixels[i]},${pixels[i + 1]},${pixels[i + 2]})`,
+        });
+      }
+    }
+    if (dust.size && !frame) {
+      time = performance.now();
+      frame = requestAnimationFrame(draw);
+    }
+  };
+
+  const down = (e: PointerEvent) => {
+    if (last || (e.pointerType === "mouse" && e.button !== 0)) return;
+    header.setPointerCapture(e.pointerId);
+    last = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const move = (e: PointerEvent) => {
+    if (last?.id !== e.pointerId) return;
+    scatter(last.x, last.y, e.clientX, e.clientY);
+    last = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const up = (e: PointerEvent) => {
+    if (last?.id !== e.pointerId) return;
+    last = null;
+    releasedAt = performance.now();
+  };
+  header.addEventListener("pointerdown", down);
+  header.addEventListener("pointermove", move);
+  header.addEventListener("pointerup", up);
+  header.addEventListener("pointercancel", up);
+  header.addEventListener("lostpointercapture", up);
+
+  return () => {
+    cancelAnimationFrame(frame);
+    header.removeEventListener("pointerdown", down);
+    header.removeEventListener("pointermove", move);
+    header.removeEventListener("pointerup", up);
+    header.removeEventListener("pointercancel", up);
+    header.removeEventListener("lostpointercapture", up);
+    overlay.remove();
+    Object.assign(header.style, { position: previous.position, touchAction: previous.touch, userSelect: previous.select });
+    const source = badge.querySelector("canvas");
+    if (source) source.style.opacity = "1";
+  };
+}
+
 export function InteractiveCrest() {
   const container = useRef<HTMLDivElement>(null);
-  const pointer = useRef<{ id: number; x: number; y: number; time: number } | null>(null);
   const motion = useRef(createBadgeMotion());
   const [surface, setSurface] = useState<string>();
 
@@ -50,39 +202,15 @@ export function InteractiveCrest() {
     return () => { delete target.__badge; };
   }, []);
 
-  const finishDrag = (cancelled = false) => {
-    if (!pointer.current) return;
-    pointer.current = null;
-    finishBadgeDrag(motion.current, performance.now() / 1000, cancelled);
-  };
+  useEffect(() => (container.current ? attachDisintegration(container.current) : undefined), []);
 
   return (
     <div
       ref={container}
-      className="crest-display relative mx-auto aspect-square w-full max-w-[380px] touch-none select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
+      className="crest-display relative mx-auto aspect-square w-full max-w-[380px] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
       role="img"
-      aria-label="Interactive 3D Charlton Pathetic crest. Drag to rotate, or use the arrow keys."
+      aria-label="3D Charlton Pathetic crest. Swipe to scatter it, or use the arrow keys to rotate."
       tabIndex={0}
-      onPointerDown={(event) => {
-        if (event.pointerType === "mouse" && event.button !== 0) return;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        const now = performance.now() / 1000;
-        pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: now };
-        startBadgeDrag(motion.current, now);
-      }}
-      onPointerMove={(event) => {
-        const previous = pointer.current;
-        if (!previous || previous.id !== event.pointerId) return;
-        const now = performance.now() / 1000;
-        dragBadge(motion.current, event.clientX - previous.x, event.clientY - previous.y,
-          event.currentTarget.clientWidth, now - previous.time, now);
-        previous.x = event.clientX;
-        previous.y = event.clientY;
-        previous.time = now;
-      }}
-      onPointerUp={() => finishDrag()}
-      onPointerCancel={() => finishDrag(true)}
-      onLostPointerCapture={() => finishDrag(true)}
       onKeyDown={(event) => {
         if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
         event.preventDefault();
@@ -95,11 +223,6 @@ export function InteractiveCrest() {
         motion.current.nextBurst = performance.now() / 1000 + 5;
       }}
     >
-      <div className="badge-speed-effect" aria-hidden="true">
-        {Array.from({ length: 12 }, (_, i) => (
-          <span key={i} className="badge-spark" style={{ "--angle": `${i * 30}deg`, "--delay": `${(i % 3) * 0.25}s` } as CSSProperties} />
-        ))}
-      </div>
       <ClientOnly fallback={<StaticCrest />}>
         <BadgeBoundary>
           <Suspense fallback={<StaticCrest />}>

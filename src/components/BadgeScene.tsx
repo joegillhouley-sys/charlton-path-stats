@@ -66,7 +66,7 @@ function Badge({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: s
 
 export default function BadgeScene({ motion, surface }: { motion: RefObject<BadgeMotion>; surface: string }) {
   return (
-    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 6.6], fov: 36 }} gl={{ alpha: true, antialias: true }}
+    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 6.6], fov: 36 }} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }}
       onCreated={({ scene, gl }) => { scene.userData.wrapper = gl.domElement.closest(".crest-display"); }}>
       <ambientLight intensity={1.3} />
       <directionalLight position={[3, 4, 6]} intensity={2.3} />
