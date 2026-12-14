@@ -18,9 +18,11 @@ class BadgeBoundary extends Component<{ children: ReactNode }, { failed: boolean
 const CELL = 3; // particle size in CSS px
 const BRUSH = 25; // swipe radius
 const HOLD = 1000; // ms after release before particles return
-const RETURN = 700;
+const RETURN = 900;
+const MOTES = 2; // extra loose specks per scattered cell
+const MAX_DUST = 9000;
 
-type Dust = { x: number; y: number; dx: number; dy: number; vx: number; vy: number; color: string };
+type Dust = { x: number; y: number; dx: number; dy: number; vx: number; vy: number; color: string; mote: boolean; delay: number; swirl: number; due?: number };
 
 /** Lets a swipe anywhere in the header scatter only the parts of the badge it crosses. */
 function attachDisintegration(badge: HTMLElement) {
@@ -41,7 +43,6 @@ function attachDisintegration(badge: HTMLElement) {
 
   const dust = new Map<string, Dust>();
   let last: { id: number; x: number; y: number } | null = null;
-  let releasedAt = 0;
   let frame = 0;
   let time = 0;
 
@@ -57,8 +58,8 @@ function attachDisintegration(badge: HTMLElement) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, h.width, h.height);
 
-    const back = last ? 0 : Math.min(1, Math.max(0, (now - releasedAt - HOLD) / RETURN));
-    if (!source || !dust.size || back === 1) {
+    for (const [key, p] of dust) if (p.due && now >= p.due + RETURN) dust.delete(key);
+    if (!source || !dust.size) {
       dust.clear();
       if (source) source.style.opacity = "1";
       frame = 0;
@@ -71,20 +72,27 @@ function attachDisintegration(badge: HTMLElement) {
     const top = r.top - h.top;
     source.style.opacity = "0";
     ctx.drawImage(source, left, top, r.width, r.height);
-    for (const p of dust.values()) ctx.clearRect(left + p.x, top + p.y, CELL, CELL);
+    for (const p of dust.values()) if (!p.mote) ctx.clearRect(left + p.x, top + p.y, CELL, CELL);
 
-    const k = back * back * (3 - 2 * back);
     for (const p of dust.values()) {
-      if (back === 0) {
+      const q = p.due ? Math.max(0, Math.min(1, (now - p.due) / RETURN)) : 0;
+      if (q === 0) {
         p.dx += p.vx * dt;
         p.dy += p.vy * dt;
         p.vx *= Math.exp(-2.5 * dt);
         p.vy = p.vy * Math.exp(-2.5 * dt) - 12 * dt;
       }
-      const size = CELL * (0.6 + 0.4 * k);
-      ctx.globalAlpha = 0.55 + 0.45 * k;
-      ctx.fillStyle = p.color;
-      ctx.fillRect(left + p.x + p.dx * (1 - k), top + p.y + p.dy * (1 - k), size, size);
+      // Vortex home: each speck spirals in on its own delay, accelerating as it lands.
+      const e = q * q * q;
+      const angle = p.swirl * q;
+      const reach = 1 - e;
+      const x = left + p.x + (p.dx * Math.cos(angle) - p.dy * Math.sin(angle)) * reach;
+      const y = top + p.y + (p.dx * Math.sin(angle) + p.dy * Math.cos(angle)) * reach;
+      const glow = q > 0.65;
+      const size = (p.mote ? 1.6 : CELL) * (glow ? 1.35 : 1);
+      ctx.globalAlpha = p.mote ? 0.8 * (1 - e) : 0.6 + 0.4 * q;
+      ctx.fillStyle = glow ? "#ffe29a" : p.color; // gold flash just before settling
+      ctx.fillRect(x, y, size, size);
     }
     ctx.globalAlpha = 1;
     frame = requestAnimationFrame(draw);
@@ -118,13 +126,18 @@ function attachDisintegration(badge: HTMLElement) {
         const px = (gx + 0.5) * CELL - ax, py = (gy + 0.5) * CELL - ay;
         const t = Math.max(0, Math.min(1, (px * vx + py * vy) / (length * length)));
         if (Math.hypot(px - vx * t, py - vy * t) > BRUSH) continue;
-        const speed = 50 + Math.random() * 110;
-        dust.set(key, {
-          x: gx * CELL, y: gy * CELL, dx: 0, dy: 0,
-          vx: (vx / length) * speed + (Math.random() - 0.5) * 70,
-          vy: (vy / length) * speed + (Math.random() - 0.5) * 70,
-          color: `rgb(${pixels[i]},${pixels[i + 1]},${pixels[i + 2]})`,
-        });
+        for (let n = 0; n <= MOTES && dust.size < MAX_DUST; n++) {
+          const mote = n > 0;
+          const speed = (50 + Math.random() * 110) * (mote ? 1.6 : 1);
+          const spread = mote ? 160 : 70;
+          dust.set(mote ? `${key}:${n}:${Math.random()}` : key, {
+            x: gx * CELL, y: gy * CELL, dx: 0, dy: 0,
+            vx: (vx / length) * speed + (Math.random() - 0.5) * spread,
+            vy: (vy / length) * speed + (Math.random() - 0.5) * spread,
+            color: `rgb(${pixels[i]},${pixels[i + 1]},${pixels[i + 2]})`,
+            mote, delay: Math.random() * 450, swirl: 2 + Math.random() * 2,
+          });
+        }
       }
     }
     if (dust.size && !frame) {
@@ -146,7 +159,8 @@ function attachDisintegration(badge: HTMLElement) {
   const up = (e: PointerEvent) => {
     if (last?.id !== e.pointerId) return;
     last = null;
-    releasedAt = performance.now();
+    const due = performance.now() + HOLD;
+    for (const p of dust.values()) p.due ??= due + p.delay;
   };
   header.addEventListener("pointerdown", down);
   header.addEventListener("pointermove", move);
