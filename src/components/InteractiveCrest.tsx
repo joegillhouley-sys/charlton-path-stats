@@ -88,10 +88,9 @@ function attachDisintegration(badge: HTMLElement) {
       const reach = 1 - e;
       const x = left + p.x + (p.dx * Math.cos(angle) - p.dy * Math.sin(angle)) * reach;
       const y = top + p.y + (p.dx * Math.sin(angle) + p.dy * Math.cos(angle)) * reach;
-      const glow = q > 0.65;
-      const size = (p.mote ? 1.6 : CELL) * (glow ? 1.35 : 1);
+      const size = p.mote ? 1.6 : CELL;
       ctx.globalAlpha = p.mote ? 0.8 * (1 - e) : 0.6 + 0.4 * q;
-      ctx.fillStyle = glow ? "#ffe29a" : p.color; // gold flash just before settling
+      ctx.fillStyle = p.color;
       ctx.fillRect(x, y, size, size);
     }
     ctx.globalAlpha = 1;
