@@ -1,5 +1,5 @@
 export const BADGE_FEEL = {
-  idleSpeed: 0.6, // steady spin, about 10s per turn
+  idleSpeed: (2 * Math.PI) / 120, // one spin every 120 seconds
   burstInterval: Infinity, // quick bursts are switched off
   burstDuration: 0.8,
   burstTurns: 3,
