@@ -1,5 +1,6 @@
 import { Suspense, useId, useMemo, useState } from "react";
 import { MatchReportReactions } from "./MatchReportReactions";
+import { ShareResult } from "./ShareResult";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatMatchDate } from "@/lib/match-date";
@@ -110,6 +111,9 @@ export function MatchReport({ report }: { report: MatchReportData | null }) {
             </p>
           ))}
         </div>
+      </div>
+      <div className="flex justify-end border-t border-border px-4 py-3">
+        <ShareResult report={report} />
       </div>
       <Suspense fallback={<div className="h-32 animate-pulse border-t border-border bg-muted sm:h-24" />}>
         <MatchReportReactions reportId={report.id} />

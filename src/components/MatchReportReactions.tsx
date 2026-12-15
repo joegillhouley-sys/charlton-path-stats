@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { reactionLabels, setReactionSchema, type Reaction } from "@/lib/match-report-reactions";
 import { setReportReaction } from "@/lib/match-report-reactions.functions";
+import { burstConfetti } from "@/lib/confetti";
 import { reportReactionsQuery } from "@/lib/match-report-reactions.queries";
 
 export function MatchReportReactions({ reportId }: { reportId: string }) {
@@ -62,7 +63,10 @@ export function MatchReportReactions({ reportId }: { reportId: string }) {
             aria-label={`${reactionLabels[reaction.emoji]} reaction`}
             aria-pressed={reaction.selected}
             disabled={!ready || mutation.isPending}
-            onClick={() => mutation.mutate(reaction)}
+            onClick={(event) => {
+              if (!reaction.selected) burstConfetti(event.clientX, event.clientY);
+              mutation.mutate(reaction);
+            }}
           >
             <span aria-hidden="true" className="text-xl leading-none">{reaction.emoji}</span>
             <span className="min-w-4 text-center">{reaction.total}</span>

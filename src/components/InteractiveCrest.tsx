@@ -42,6 +42,25 @@ function attachDisintegration(badge: HTMLElement) {
   Object.assign(header.style, { position: "relative", touchAction: "none", userSelect: "none" });
   header.appendChild(overlay);
 
+  // Gravity follows how the phone is tilted, so the dust sloshes about inside the tank.
+  let gx = 0;
+  let gy = 1;
+  const onTilt = (e: DeviceOrientationEvent) => {
+    if (e.gamma == null) return;
+    const g = (Math.max(-60, Math.min(60, e.gamma)) * Math.PI) / 180;
+    gx = Math.sin(g);
+    gy = Math.max(0.25, Math.cos(g));
+  };
+  let tilting = false;
+  const startTilt = () => {
+    if (tilting) return;
+    tilting = true;
+    window.addEventListener("deviceorientation", onTilt);
+  };
+  const ask = (window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission;
+  let asked = false;
+  if (typeof window.DeviceOrientationEvent !== "undefined" && typeof ask !== "function") startTilt();
+
   const dust = new Map<string, Dust>();
   let last: { id: number; x: number; y: number } | null = null;
   let frame = 0;
@@ -83,8 +102,8 @@ function attachDisintegration(badge: HTMLElement) {
         p.dx += p.vx * dt;
         p.dy += p.vy * dt;
         p.vx *= Math.exp(-2.5 * dt);
-        p.vy = p.vy * Math.exp(-1.6 * dt) + 45 * dt; // slow sink towards the platform
-        p.vx += Math.sin(now / 350 + p.y * 0.06) * 40 * dt; // drifting eddies
+        p.vy = p.vy * Math.exp(-1.6 * dt) + 45 * gy * dt; // slow sink towards the platform
+        p.vx += Math.sin(now / 350 + p.y * 0.06) * 40 * dt + gx * 160 * dt; // drifting eddies, plus tilt
         // The dust is trapped: it bounces softly off the glass and settles on the platform.
         const minDx = wall - p.x, maxDx = r.width - wall - CELL - p.x;
         const minDy = ceil - p.y, maxDy = r.height * FLOOR - CELL - p.y;
@@ -171,6 +190,10 @@ function attachDisintegration(badge: HTMLElement) {
   const up = (e: PointerEvent) => {
     if (last?.id !== e.pointerId) return;
     last = null;
+    if (typeof ask === "function" && !asked) {
+      asked = true; // iPhones need a one-off permission prompt, which must come from a tap
+      ask.call(window.DeviceOrientationEvent).then((r) => { if (r === "granted") startTilt(); }).catch(() => {});
+    }
     const due = performance.now() + HOLD;
     for (const p of dust.values()) p.due ??= due + p.delay;
   };
@@ -182,6 +205,7 @@ function attachDisintegration(badge: HTMLElement) {
 
   return () => {
     cancelAnimationFrame(frame);
+    window.removeEventListener("deviceorientation", onTilt);
     header.removeEventListener("pointerdown", down);
     header.removeEventListener("pointermove", move);
     header.removeEventListener("pointerup", up);

@@ -6,6 +6,9 @@ import { TopScorerCallout } from "@/components/TopScorerCallout";
 import { ScorersTable } from "@/components/ScorersTable";
 import { FixturesList } from "@/components/FixturesList";
 import { LeagueTable } from "@/components/LeagueTable";
+import { SeasonChart } from "@/components/SeasonChart";
+import { londonInstant } from "@/components/Countdown";
+import { useNow } from "@/lib/use-motion";
 import { NextMatch } from "@/components/NextMatch";
 import { MatchReport } from "@/components/MatchReport";
 import { latestMatchReport } from "@/lib/match-report";
@@ -131,6 +134,9 @@ function Header() {
   return (
     <header className="bg-primary text-primary-foreground">
       <div className="mx-auto max-w-2xl px-4 pb-7 pt-2 sm:pb-8">
+        <Suspense fallback={null}>
+          <MatchDayBanner />
+        </Suspense>
         <InteractiveCrest />
         <div className="text-center">
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-80">
@@ -145,6 +151,34 @@ function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+/** Pulsing pill that appears in the header on the day of a match. */
+function MatchDayBanner() {
+  const { data } = useSuspenseQuery(nextMatchQuery);
+  const now = useNow(30_000);
+  if (!data || now === null) return null;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(now);
+  if (data.date !== today) return null;
+
+  const m = data.time?.match(/(\d{1,2})[:.](\d{2})/);
+  let status = data.time ? `KO ${data.time}` : "";
+  if (m) {
+    const diff = londonInstant(data.date, Number(m[1]), Number(m[2])) - now;
+    if (diff < -3 * 3600000) return null;
+    status = diff <= 0 ? "Kick-off!" : `Kick-off in ${Math.floor(diff / 3600000)}h ${Math.floor((diff % 3600000) / 60000)}m`;
+  }
+  return (
+    <div className="pointer-events-none mb-2 flex justify-center pt-2">
+      <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em]">
+        <span className="relative flex size-2">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2 rounded-full bg-white" />
+        </span>
+        Match day · vs {data.opponent}{status ? ` · ${status}` : ""}
+      </span>
+    </div>
   );
 }
 
@@ -185,7 +219,12 @@ function NextMatchSection() {
 
 function FixturesSection() {
   const { data } = useSuspenseQuery(fixturesQuery);
-  return <FixturesList fixtures={data} />;
+  return (
+    <>
+      <SeasonChart fixtures={data} />
+      <FixturesList fixtures={data} />
+    </>
+  );
 }
 
 function LeagueTableSection() {

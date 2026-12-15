@@ -1,7 +1,7 @@
 import { useNow } from "@/lib/use-motion";
 
 /** Turns a London date + time into a real instant, handling GMT/BST. */
-function londonInstant(date: string, hour: number, minute: number): number {
+export function londonInstant(date: string, hour: number, minute: number): number {
   const [y, mo, d] = date.split("-").map(Number);
   const guess = Date.UTC(y!, mo! - 1, d, hour, minute);
   const parts = new Intl.DateTimeFormat("en-GB", {
