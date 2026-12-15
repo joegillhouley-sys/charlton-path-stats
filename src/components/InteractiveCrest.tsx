@@ -21,6 +21,8 @@ const HOLD = 1000; // ms after release before particles return
 const RETURN = 900;
 const MOTES = 2; // extra loose specks per scattered cell
 const MAX_DUST = 9000;
+const WALL = 8; // glass wall inset, px
+const FLOOR = 0.92; // platform height as a fraction of the tank
 
 type Dust = { x: number; y: number; dx: number; dy: number; vx: number; vy: number; color: string; mote: boolean; delay: number; swirl: number; due?: number };
 
@@ -80,17 +82,27 @@ function attachDisintegration(badge: HTMLElement) {
         p.dx += p.vx * dt;
         p.dy += p.vy * dt;
         p.vx *= Math.exp(-2.5 * dt);
-        p.vy = p.vy * Math.exp(-2.5 * dt) - 12 * dt;
+        p.vy = p.vy * Math.exp(-1.6 * dt) + 45 * dt; // slow sink towards the platform
+        p.vx += Math.sin(now / 350 + p.y * 0.06) * 40 * dt; // drifting eddies
+        // The dust is trapped: it bounces softly off the glass and settles on the platform.
+        const minDx = WALL - p.x, maxDx = r.width - WALL - CELL - p.x;
+        const minDy = WALL - p.y, maxDy = r.height * FLOOR - CELL - p.y;
+        if (p.dx < minDx) { p.dx = minDx; p.vx = Math.abs(p.vx) * 0.5; }
+        else if (p.dx > maxDx) { p.dx = maxDx; p.vx = -Math.abs(p.vx) * 0.5; }
+        if (p.dy < minDy) { p.dy = minDy; p.vy = Math.abs(p.vy) * 0.5; }
+        else if (p.dy > maxDy) { p.dy = maxDy; p.vy = -Math.abs(p.vy) * 0.15; p.vx *= 0.92; }
       }
       // Vortex home: each speck spirals in on its own delay, accelerating as it lands.
       const e = q * q * q;
       const angle = p.swirl * q;
       const reach = 1 - e;
-      const x = left + p.x + (p.dx * Math.cos(angle) - p.dy * Math.sin(angle)) * reach;
-      const y = top + p.y + (p.dx * Math.sin(angle) + p.dy * Math.cos(angle)) * reach;
+      let x = left + p.x + (p.dx * Math.cos(angle) - p.dy * Math.sin(angle)) * reach;
+      let y = top + p.y + (p.dx * Math.sin(angle) + p.dy * Math.cos(angle)) * reach;
       const size = p.mote ? 1.6 : CELL;
       ctx.globalAlpha = p.mote ? 0.8 * (1 - e) : 0.6 + 0.4 * q;
       ctx.fillStyle = p.color;
+      x = Math.min(Math.max(x, left + WALL), left + r.width - WALL - CELL);
+      y = Math.min(Math.max(y, top + WALL), top + r.height * FLOOR - CELL);
       ctx.fillRect(x, y, size, size);
     }
     ctx.globalAlpha = 1;
@@ -236,6 +248,22 @@ export function InteractiveCrest() {
         motion.current.nextBurst = performance.now() / 1000 + 5;
       }}
     >
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        {/* glass tank: smoked interior, thin edge highlights, rounded top */}
+        <div className="absolute inset-x-[2%] top-[2%] bottom-[4%] rounded-t-[50%/8%] rounded-b-[6%] border border-white/25 bg-gradient-to-b from-black/10 via-black/25 to-black/40 shadow-[inset_0_0_40px_rgba(0,0,0,0.35)]" />
+        <div className="absolute inset-y-[6%] left-[5%] w-px bg-gradient-to-b from-transparent via-white/50 to-transparent" />
+        <div className="absolute inset-y-[6%] right-[5%] w-px bg-gradient-to-b from-transparent via-white/30 to-transparent" />
+        {/* light cone from above */}
+        <div className="absolute inset-x-[22%] top-[2%] bottom-[12%] bg-gradient-to-b from-white/25 via-white/5 to-transparent [clip-path:polygon(30%_0,70%_0,100%_100%,0_100%)]" />
+        {/* glowing platform */}
+        <div className="absolute inset-x-[8%] bottom-[2%] h-[9%] rounded-[50%] border border-white/50 bg-gradient-to-b from-white/35 to-white/5 shadow-[0_0_28px_rgba(255,255,255,0.45)]" />
+        <div className="absolute inset-x-[18%] bottom-[5%] h-[3%] rounded-[50%] bg-white/50 blur-sm" />
+        {/* HUD corner brackets */}
+        <div className="absolute left-[3%] top-[3%] h-4 w-4 border-l-2 border-t-2 border-white/70" />
+        <div className="absolute right-[3%] top-[3%] h-4 w-4 border-r-2 border-t-2 border-white/70" />
+        <div className="absolute bottom-[3%] left-[3%] h-4 w-4 border-b-2 border-l-2 border-white/70" />
+        <div className="absolute bottom-[3%] right-[3%] h-4 w-4 border-b-2 border-r-2 border-white/70" />
+      </div>
       <ClientOnly fallback={<StaticCrest />}>
         <BadgeBoundary>
           <Suspense fallback={<StaticCrest />}>
