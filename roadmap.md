@@ -18,3 +18,5 @@
 
 - [x] Freeze final standings to the completed 26 summer season
 - [x] League table tabs: "26 Summer League" (frozen) + "26/27 Winter League" (live from Football Mundial)
+
+- [x] Add Denzel’s supplied player card inside an elongated top-scorer box; verify desktop and mobile.
