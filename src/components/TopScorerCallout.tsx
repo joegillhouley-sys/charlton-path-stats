@@ -1,8 +1,10 @@
 import type { Scorer } from "@/lib/scorers.functions";
+import { useCountUp } from "@/lib/use-motion";
 
 export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
+  const { ref, value } = useCountUp<HTMLDivElement>(scorer?.seasonGoals ?? 0);
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground p-6 shadow-lg">
+    <div ref={ref} className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground p-6 shadow-lg">
       <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10" aria-hidden />
       <div className="absolute -bottom-12 -left-6 h-32 w-32 rounded-full bg-white/5" aria-hidden />
       <div className="relative">
@@ -17,14 +19,14 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
               </h2>
               <div className="shrink-0 text-right sm:hidden">
                 <div className="font-display text-5xl leading-none">
-                  {scorer.seasonGoals}
+                  {value}
                 </div>
                 <p className="text-xs uppercase tracking-widest opacity-80">goals this season</p>
               </div>
             </div>
             <div className="hidden shrink-0 text-right sm:block">
               <div className="font-display text-6xl leading-none lg:text-7xl">
-                {scorer.seasonGoals}
+                {value}
               </div>
               <p className="text-xs uppercase tracking-widest opacity-80">goals this season</p>
             </div>

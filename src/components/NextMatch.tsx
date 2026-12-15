@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { NextMatchData, FormGame } from "@/lib/next-match.functions";
 import { formatMatchDate } from "@/lib/match-date";
 import { Button } from "@/components/ui/button";
+import { Countdown } from "@/components/Countdown";
 
 function formatDate(date: string) {
   return formatMatchDate(date);
@@ -105,6 +106,8 @@ export function NextMatch({ data }: { data: NextMatchData }) {
           ▾
         </span>
       </Button>
+
+      <Countdown date={data.date} time={data.time} />
 
       {open && (
         <div>

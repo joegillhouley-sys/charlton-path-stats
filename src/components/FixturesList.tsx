@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SlidingTabs } from "@/components/SlidingTabs";
 import type { Fixture } from "@/lib/fixtures.functions";
 import { formatMatchDate } from "@/lib/match-date";
 
@@ -14,10 +15,10 @@ function resultBadge(f: Fixture): { label: string; tone: string } | null {
   return { label: "D", tone: "bg-muted text-foreground" };
 }
 
-function Row({ f }: { f: Fixture }) {
+function Row({ f, index }: { f: Fixture; index: number }) {
   const badge = resultBadge(f);
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
+    <li className="row-in flex items-center gap-3 px-4 py-3" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
       <div className="w-16 shrink-0">
         <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {formatDate(f.match_date)}
@@ -57,21 +58,12 @@ export function FixturesList({ fixtures }: { fixtures: Fixture[] }) {
 
   return (
     <div>
-      <div className="mb-3 inline-flex rounded-full bg-muted p-1">
-        {(["upcoming", "results"] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold uppercase tracking-wider transition-colors ${
-              tab === t
-                ? "bg-primary text-primary-foreground shadow"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      <SlidingTabs
+        variant="pill"
+        tabs={[{ id: "upcoming", label: "upcoming" }, { id: "results", label: "results" }]}
+        active={tab}
+        onChange={(id) => setTab(id as "upcoming" | "results")}
+      />
       {visible.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
           {tab === "upcoming" ? "No upcoming fixtures." : "No results yet."}
@@ -79,8 +71,8 @@ export function FixturesList({ fixtures }: { fixtures: Fixture[] }) {
       ) : (
         <div className="overflow-hidden rounded-xl border border-border bg-card">
           <ul className="divide-y divide-border">
-            {visible.map((f) => (
-              <Row key={f.id} f={f} />
+            {visible.map((f, i) => (
+              <Row key={`${tab}-${f.id}`} f={f} index={i} />
             ))}
           </ul>
         </div>

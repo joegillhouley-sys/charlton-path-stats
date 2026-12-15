@@ -14,7 +14,7 @@ describe("badge spinning", () => {
     const state = createBadgeMotion();
     const yaw = state.yaw;
     advance(state, 1, 12);
-    expect(state.yaw - yaw).toBeCloseTo(0.6 * 12, 5);
+    expect(state.yaw - yaw).toBeCloseTo((2 * Math.PI / 120) * 12, 5);
     expect(state.burstStart).toBeNull();
   });
   it("builds speed with repeated flicks and keeps spinning after release", () => {
