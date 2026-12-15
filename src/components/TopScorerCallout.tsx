@@ -1,6 +1,6 @@
 import type { Scorer } from "@/lib/scorers.functions";
 import { useCountUp } from "@/lib/use-motion";
-import denzelCard from "@/assets/denzel-player-card.png.asset.json";
+import denzelCard from "@/assets/denzel-card-trimmed.png.asset.json";
 
 export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
   const { ref, value } = useCountUp<HTMLDivElement>(scorer?.seasonGoals ?? 0);
@@ -36,10 +36,10 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
         <img
           src={denzelCard.url}
           alt="Denzel’s FIFA-style player card, rated 90 CAM"
-          width={1051}
-          height={1497}
+          width={977}
+          height={1484}
           fetchPriority="high"
-          className="mx-auto h-auto w-44 rounded-xl shadow-lg sm:w-full"
+          className="mx-auto h-auto w-44 drop-shadow-lg sm:w-full"
         />
       </div>
     </div>
