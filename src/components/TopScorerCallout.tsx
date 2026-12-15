@@ -39,7 +39,7 @@ export function TopScorerCallout({ scorer }: { scorer: Scorer | null }) {
           width={977}
           height={1484}
           fetchPriority="high"
-          className="mx-auto h-auto w-44 drop-shadow-lg sm:w-full"
+          className="mx-auto h-auto w-full max-w-[300px] drop-shadow-lg sm:max-w-none"
         />
       </div>
     </div>
