@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readReactionsSchema, setReactionSchema } from "./match-report-reactions";
+import { latestMatchReport } from "./match-report";
 
 const input = {
-  reportId: "2026-12-07-ndidi-party",
+  reportId: latestMatchReport?.id,
   visitorToken: "5facda8e-ab26-4d76-a43c-4b44b5d0a3f3",
   emoji: "👏",
   active: true,
