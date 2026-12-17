@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { parseLeagueTable, type LeagueRow } from "./league-table.functions";
 import { matchDifficulty } from "./match-difficulty";
+import { selectTeamSchedule, type TeamSchedule } from "./team-schedule";
 
 const CURRENT_URL = "https://footballmundial.com/info/leagues/11903";
 const PREVIOUS_URL = "https://footballmundial.com/info/leagues/11903/seasons/40191";
@@ -115,6 +117,27 @@ async function load(url: string, season: "current" | "previous") {
   const html = await res.text();
   return { ...parsePanels(html, season), leagueTable: season === "current" ? parseLeagueTable(html) : [] };
 }
+
+export const getTeamSchedule = createServerFn({ method: "GET" })
+  .inputValidator((data) =>
+    z
+      .object({
+        team: z.string().trim().min(1).max(100),
+        season: z.enum(["current", "previous"]),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }): Promise<TeamSchedule> => {
+    const url = data.season === "current" ? CURRENT_URL : PREVIOUS_URL;
+    const res = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 CharltonPatheticBot" },
+    });
+    if (!res.ok) throw new Error("Team matches are temporarily unavailable.");
+    const html = await res.text();
+    const { played, upcoming } = parsePanels(html, data.season);
+    const today = new Date().toISOString().slice(0, 10);
+    return selectTeamSchedule(played, upcoming, data.team, today);
+  });
 
 export const getNextMatch = createServerFn({ method: "GET" }).handler(
   async (): Promise<NextMatchData> => {

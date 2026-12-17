@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add expandable league teams showing five latest results and five upcoming fixtures for the selected season; verify desktop/mobile.
+
 - [x] Add thumbs-down and clown report reactions; check saving, removal and phone layout.
 
 - [x] Add shared emoji reactions to the match report without sign-in; verify selection, shared counts, persistence and removal on desktop/mobile.
