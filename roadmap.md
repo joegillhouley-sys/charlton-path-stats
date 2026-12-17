@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add thumbs-down and clown report reactions; check saving, removal and phone layout.
+
 - [x] Add shared emoji reactions to the match report without sign-in; verify selection, shared counts, persistence and removal on desktop/mobile.
 
 - [x] Replace the latest report with the supplied Mount Meggers 1–9 write-up for 14 December 2026; preserve paragraphs and verify dropdown and reactions on desktop/mobile.

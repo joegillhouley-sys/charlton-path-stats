@@ -10,8 +10,8 @@ const input = {
 };
 
 describe("public match report reaction validation", () => {
-  it("accepts only the six supported emoji choices", () => {
-    for (const emoji of ["👏", "😂", "🔥", "❤️", "⚽", "🍻"]) {
+  it("accepts only the eight supported emoji choices", () => {
+    for (const emoji of ["👏", "😂", "🔥", "❤️", "⚽", "🍻", "👎", "🤡"]) {
       expect(setReactionSchema.safeParse({ ...input, emoji }).success).toBe(true);
     }
     expect(setReactionSchema.safeParse({ ...input, emoji: "💩" }).success).toBe(false);

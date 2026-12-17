@@ -52,7 +52,7 @@ export function MatchReportReactions({ reportId }: { reportId: string }) {
   return (
     <div className="border-t border-border px-4 py-4" aria-label="Match report reactions">
       <p className="mb-2 text-xs font-bold uppercase text-muted-foreground">Reactions</p>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
         {data.reactions.map((reaction) => (
           <Button
             key={reaction.emoji}
